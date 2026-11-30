@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { formatUSD, type PublicProduct, type PublicProductCard } from "@latelylebanon/shared";
 import { fmt, getMessages } from "@/i18n";
@@ -52,8 +53,10 @@ export function ProductPurchase({
   const stock = variant?.stock ?? 0;
   const price = variant?.priceCents ?? product.priceCents;
 
-  function add() {
-    if (!variant || stock === 0) return;
+  const router = useRouter();
+
+  function putInBag(): boolean {
+    if (!variant || stock === 0) return false;
     addToCart(
       {
         variantId: variant.id,
@@ -67,9 +70,20 @@ export function ProductPurchase({
       },
       quantity,
     );
+    return true;
+  }
+
+  function add() {
+    if (!putInBag()) return;
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
     bagDrawer.open();
+  }
+
+  /** Puts the chosen variant and quantity in the bag and goes straight to checkout. */
+  function buyNow() {
+    if (!putInBag()) return;
+    router.push("/checkout");
   }
 
   return (
@@ -117,9 +131,14 @@ export function ProductPurchase({
         {stock > 0 && (
           <QuantityStepper value={quantity} max={Math.min(20, stock)} onChange={setQuantity} label={t.product.quantity} />
         )}
-        <Button size="lg" onClick={add} disabled={!variant || stock === 0} className="h-14 flex-1">
+        <Button size="lg" onClick={add} disabled={!variant || stock === 0} className="h-14 min-w-44 flex-1">
           {stock === 0 && variant ? t.product.soldOut : added ? t.product.added : `${t.product.addToBag}  ${formatUSD(price * quantity)}`}
         </Button>
+        {stock > 0 && (
+          <Button size="lg" variant="secondary" onClick={buyNow} disabled={!variant} className="h-14 min-w-36 flex-1">
+            {t.product.buyNow}
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2">

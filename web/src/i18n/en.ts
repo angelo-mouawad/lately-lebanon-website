@@ -105,6 +105,7 @@ export const en = {
   product: {
     addToBag: "Add to bag",
     added: "Added to bag",
+    buyNow: "Buy now",
     soldOut: "Sold out",
     choose: "Choose {option}",
     quantity: "Quantity",
