@@ -162,6 +162,14 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
           >
             <Textarea rows={6} value={draft.description} onChange={(e) => set("description", e.target.value)} />
           </Field>
+          <Field
+            label="Tags"
+            optional
+            hint="Words and short phrases people would type into Google or our search, separated by commas. Plain words work best, for example crystal bag, handmade bag, made in Lebanon."
+            error={errors.tags}
+          >
+            <Input value={draft.tags} onChange={(e) => set("tags", e.target.value)} placeholder="crystal bag, handmade bag, gift for her, made in Lebanon" />
+          </Field>
         </Section>
 
         <Section title="Price">
@@ -242,9 +250,6 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
               placeholder={excerpt(draft.description)}
               onChange={(e) => set("seoDescription", e.target.value)}
             />
-          </Field>
-          <Field label="Tags" optional hint="Words people might search for, separated by commas." error={errors.tags}>
-            <Input value={draft.tags} onChange={(e) => set("tags", e.target.value)} placeholder="soap, olive oil, gift" />
           </Field>
           <Field
             label="Our commission on this product (%)"
