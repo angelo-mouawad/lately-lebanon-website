@@ -45,6 +45,17 @@ async function categoryAndChildrenIds(slug: string): Promise<number[] | null> {
   return category ? [category.id, ...category.children.map((c) => c.id)] : null;
 }
 
+/**
+ * Ids of products with a tag containing the search text. Spaces are ignored on both sides,
+ * so "handmade bag" also finds a hashtag-style tag like "HandmadeBag".
+ */
+async function productIdsWithTag(q: string): Promise<number[]> {
+  const needle = `%${q.toLowerCase().replace(/\s+/g, "")}%`;
+  const rows = await prisma.$queryRaw<{ id: number }[]>`
+    SELECT id FROM Product WHERE REPLACE(LOWER(CAST(tags AS CHAR)), ' ', '') LIKE ${needle}`;
+  return rows.map((r) => Number(r.id));
+}
+
 export async function listProducts(query: ProductListQuery): Promise<Paginated<PublicProductCard>> {
   const and: Prisma.ProductWhereInput[] = [visible];
 
@@ -59,12 +70,14 @@ export async function listProducts(query: ProductListQuery): Promise<Paginated<P
   if (query.max != null) and.push({ priceCents: { lte: Math.round(query.max * 100) } });
   if (query.inStock) and.push({ variants: { some: { stock: { gt: 0 } } } });
   if (query.q) {
+    const tagged = await productIdsWithTag(query.q);
     and.push({
       OR: [
         { name: { contains: query.q } },
         { description: { contains: query.q } },
         { brand: { name: { contains: query.q } } },
         { category: { name: { contains: query.q } } },
+        ...(tagged.length ? [{ id: { in: tagged } }] : []),
       ],
     });
   }
