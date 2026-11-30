@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import type {
+  FeedProduct,
   HomeData,
   Paginated,
   ProductListQuery,
@@ -259,6 +260,33 @@ export async function searchSuggestions(q: string): Promise<SearchSuggestion> {
 }
 
 /** Slugs and dates for sitemap.xml. */
+/** Everything the Google Merchant Center feed needs, for every product shown on the website. */
+export async function feedProducts(): Promise<FeedProduct[]> {
+  const rows = await prisma.product.findMany({
+    where: visible,
+    include: {
+      brand: { select: { name: true } },
+      category: { select: { name: true, parent: { select: { name: true } } } },
+      images: { orderBy: { sortOrder: "asc" } },
+      variants: { orderBy: { sortOrder: "asc" } },
+    },
+    orderBy: newestFirst,
+  });
+  return rows.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    description: p.description,
+    brand: p.brand.name,
+    categoryPath: [p.category.parent?.name, p.category.name].filter((n): n is string => Boolean(n)),
+    tags: asStringArray(p.tags),
+    images: p.images.map((i) => imageSet(i.key).lg),
+    compareAtCents: p.compareAtCents,
+    weightGrams: p.weightGrams,
+    variants: p.variants.map((v) => ({ id: v.id, label: v.label, priceCents: variantPrice(p.priceCents, v.priceCents), stock: v.stock })),
+  }));
+}
+
 export async function sitemapEntries() {
   const [products, brands, categories] = await Promise.all([
     prisma.product.findMany({ where: visible, select: { slug: true, updatedAt: true } }),

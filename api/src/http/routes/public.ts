@@ -74,6 +74,11 @@ publicRouter.get("/sitemap", async (_req, res) => {
   res.json(await catalog.sitemapEntries());
 });
 
+/** Product data for the Google Merchant Center feed served by the storefront. */
+publicRouter.get("/feed", async (_req, res) => {
+  res.json(await catalog.feedProducts());
+});
+
 publicRouter.post(
   "/cart/quote",
   rateLimit("quote", { windowMs: 60_000, max: 120 }),
