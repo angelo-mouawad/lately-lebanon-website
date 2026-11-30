@@ -225,6 +225,16 @@ The first one cancels card and Whish orders that weren't paid within 30 minutes 
 - You can log in at `https://latelylebanon.com/admin`
 - Saving a product in the admin shows the change on the website within a few seconds
 
+### Google Merchant Center feed
+
+`https://latelylebanon.com/feeds/google-merchant.xml` lists every product on the website for Google Shopping ads and free product listings. It updates on its own: it follows the shop's cache, so admin edits show up within seconds.
+
+- One item per variant (size or colour), grouped by product, with its own price and stock.
+- Old prices become a sale price, the category becomes the product type, the weight becomes the shipping weight, and the first five tags become custom labels you can use to group ads.
+- Products without a photo are left out, because Google rejects them.
+
+In Merchant Center, add it under **Products > Data sources > Add product source > Add products from a file**, choose **Enter a link to your file**, paste the feed URL and set a daily fetch.
+
 ### Payments
 
 Cash on delivery is always on. Card and Whish each have a switch in the API's env vars, and checkout only shows the methods that are switched on and fully configured.
