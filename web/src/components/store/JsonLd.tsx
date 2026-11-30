@@ -29,6 +29,9 @@ export function organizationLd(settings: StoreSettings) {
 
 const usd = (cents: number) => (cents / 100).toFixed(2);
 
+/** "HandmadeBag" becomes "Handmade Bag", so hashtag-style tags read as words for search engines. */
+const tagToWords = (tag: string) => tag.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\s+/g, " ").trim();
+
 export function productLd(p: PublicProduct) {
   const url = `${SITE_URL}/products/${p.slug}`;
   const prices = p.variants.map((v) => v.priceCents);
@@ -46,6 +49,7 @@ export function productLd(p: PublicProduct) {
         image: p.images.map((i) => i.lg),
         url,
         category: p.category.name,
+        ...(p.tags.length ? { keywords: [...new Set(p.tags.map(tagToWords))].join(", ") } : {}),
         brand: { "@type": "Brand", name: p.brand.name },
         ...(p.weightGrams != null ? { weight: { "@type": "QuantitativeValue", value: p.weightGrams, unitCode: "GRM" } } : {}),
         offers:
