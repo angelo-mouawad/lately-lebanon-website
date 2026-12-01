@@ -113,7 +113,7 @@ export const en = {
     saved: "Saved",
     share: "Share on WhatsApp",
     shareText: "Look what I found on Lately Lebanon: {name}",
-    deliveryLine: "Delivered across Lebanon in 2 to 4 working days. Cash on delivery available.",
+    deliveryLine: "Delivered across Lebanon. Cash on delivery available.",
     freeDeliveryLine: "Free delivery on orders over {amount}.",
     description: "About this product",
     weight: "Weight",
