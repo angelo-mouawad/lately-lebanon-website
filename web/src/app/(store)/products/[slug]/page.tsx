@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { excerpt, formatWeight, type PublicProduct, type PublicProductCard, type StoreSettings } from "@latelylebanon/shared";
+import { excerpt, formatWeight, type DeliveryZoneOption, type PublicProduct, type PublicProductCard, type StoreSettings } from "@latelylebanon/shared";
 import { fmt, getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
 import { JsonLd, productLd } from "@/components/store/JsonLd";
@@ -50,8 +50,13 @@ function toCard(p: PublicProduct): PublicProductCard {
 
 export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const [product, settings] = await Promise.all([getProduct(slug), apiGet<StoreSettings>("/settings", { tags: ["settings"] })]);
+  const [product, settings, zones] = await Promise.all([
+    getProduct(slug),
+    apiGet<StoreSettings>("/settings", { tags: ["settings"] }),
+    apiGet<DeliveryZoneOption[]>("/delivery-zones", { tags: ["settings"] }),
+  ]);
   const card = toCard(product);
+  const shippingFeeCents = zones.length ? Math.min(...zones.map((z) => z.feeCents)) : 0;
 
   return (
     <Container className="pt-6 lg:pt-10">
@@ -131,7 +136,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       )}
 
       <RecentlyViewed current={card} />
-      <JsonLd data={productLd(product)} />
+      <JsonLd data={productLd(product, { shippingFeeCents })} />
     </Container>
   );
 }

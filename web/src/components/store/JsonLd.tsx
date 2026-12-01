@@ -32,12 +32,53 @@ const usd = (cents: number) => (cents / 100).toFixed(2);
 /** "HandmadeBag" becomes "Handmade Bag", so hashtag-style tags read as words for search engines. */
 const tagToWords = (tag: string) => tag.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\s+/g, " ").trim();
 
-export function productLd(p: PublicProduct) {
+/**
+ * Delivery and returns, matching the returns page and Merchant Center: delivered across
+ * Lebanon in 2 to 7 days (0 to 1 day to prepare, 2 to 6 in transit), returns within 7 days
+ * by courier, with the customer paying the return delivery.
+ */
+function shippingDetails(feeCents: number) {
+  const day = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: usd(feeCents), currency: "USD" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "LB" },
+    deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: day(0, 1), transitTime: day(2, 6) },
+  };
+}
+
+const returnPolicy = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "LB",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 7,
+  returnMethod: "https://schema.org/ReturnByMail",
+  returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+  merchantReturnLink: `${SITE_URL}/returns`,
+};
+
+/** `shippingFeeCents` is the lowest delivery fee, shown to Google as the shipping cost. */
+export function productLd(p: PublicProduct, { shippingFeeCents }: { shippingFeeCents: number }) {
   const url = `${SITE_URL}/products/${p.slug}`;
-  const prices = p.variants.map((v) => v.priceCents);
-  const low = prices.length ? Math.min(...prices) : p.priceCents;
-  const high = prices.length ? Math.max(...prices) : p.priceCents;
-  const availability = p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+  const offerExtras = {
+    priceCurrency: "USD",
+    itemCondition: "https://schema.org/NewCondition",
+    shippingDetails: shippingDetails(shippingFeeCents),
+    hasMerchantReturnPolicy: returnPolicy,
+  };
+  const stockStatus = (inStock: boolean) => (inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock");
+  // One offer per variant, so each size or colour has its own price and stock.
+  const offers =
+    p.variants.length > 1
+      ? p.variants.map((v) => ({
+          "@type": "Offer",
+          name: v.label ? `${p.name} - ${v.label}` : p.name,
+          url,
+          price: usd(v.priceCents),
+          availability: stockStatus(v.stock > 0),
+          ...offerExtras,
+        }))
+      : { "@type": "Offer", url, price: usd(p.variants[0]?.priceCents ?? p.priceCents), availability: stockStatus(p.inStock), ...offerExtras };
 
   return {
     "@context": "https://schema.org",
@@ -52,10 +93,7 @@ export function productLd(p: PublicProduct) {
         ...(p.tags.length ? { keywords: [...new Set(p.tags.map(tagToWords))].join(", ") } : {}),
         brand: { "@type": "Brand", name: p.brand.name },
         ...(p.weightGrams != null ? { weight: { "@type": "QuantitativeValue", value: p.weightGrams, unitCode: "GRM" } } : {}),
-        offers:
-          low === high
-            ? { "@type": "Offer", url, priceCurrency: "USD", price: usd(low), availability, itemCondition: "https://schema.org/NewCondition" }
-            : { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: usd(low), highPrice: usd(high), offerCount: p.variants.length, availability },
+        offers,
       },
       {
         "@type": "BreadcrumbList",
