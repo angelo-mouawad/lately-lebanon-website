@@ -11,7 +11,7 @@ import {
   type PaymentMethod,
   type PaymentMethodOption,
 } from "@latelylebanon/shared";
-import { getMessages } from "@/i18n";
+import { fmt, getMessages } from "@/i18n";
 import { ApiError, errorMessage } from "@/lib/api-error";
 import { cn } from "@/lib/cn";
 import { publicFetch } from "@/lib/public-api";
@@ -19,11 +19,24 @@ import { clearCart, lastOrderStore, promoStore, usePromo } from "@/lib/shop-stor
 import { zodFields } from "@/lib/zod-fields";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { CashIcon } from "@/components/ui/icons";
 import { CartLines } from "./CartLines";
 import { PromoField, Totals } from "./OrderSummary";
 import { useQuote } from "./use-quote";
 
 const t = getMessages();
+
+/** Whish number customers can pay to by hand until the Whish merchant account is live. */
+const WHISH_MANUAL_NUMBER = "70 141 297";
+
+const WHISH_LOGO = "/brand/payments-whish.png";
+
+function MethodIcon({ method }: { method: PaymentMethod }) {
+  if (method === "COD") return <CashIcon className="size-7 shrink-0 text-olive" />;
+  // eslint-disable-next-line @next/next/no-img-element -- tiny static logo
+  if (method === "WHISH") return <img src={WHISH_LOGO} alt="" width={28} height={28} className="size-7 shrink-0" />;
+  return null;
+}
 
 interface Customer {
   name: string;
@@ -170,13 +183,38 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
                   onChange={() => setMethod(m.method)}
                   className="mt-0.5 size-5 shrink-0 cursor-pointer border border-line-strong bg-paper checked:border-[6px] checked:border-ink"
                 />
-                <span className="flex flex-col">
+                <span className="flex flex-1 flex-col">
                   <span className="font-medium">{m.label}</span>
                   <span className="text-sm text-muted">{m.description}</span>
                 </span>
+                <MethodIcon method={m.method} />
               </label>
             ))}
+            {!methods.some((m) => m.method === "WHISH") && (
+              <div className="flex items-start gap-3 bg-paper p-4 opacity-60" aria-disabled="true">
+                <input
+                  type="radio"
+                  name="payment"
+                  disabled
+                  aria-label={`${t.checkout.whishLabel}: ${t.checkout.whishUnavailable}`}
+                  className="mt-0.5 size-5 shrink-0 cursor-not-allowed border border-line-strong bg-sand"
+                />
+                <span className="flex flex-1 flex-col">
+                  <span className="font-medium line-through">{t.checkout.whishLabel}</span>
+                  <span className="text-sm text-muted">{t.checkout.whishUnavailable}</span>
+                </span>
+                <MethodIcon method="WHISH" />
+              </div>
+            )}
           </div>
+          {!methods.some((m) => m.method === "WHISH") && (
+            <div className="mt-3 border border-line bg-sand p-4 text-sm leading-relaxed">
+              <p className="font-medium">{t.checkout.whishManualTitle}</p>
+              <p className="mt-1 text-ink-soft">
+                {fmt(t.checkout.whishManualNote, { number: WHISH_MANUAL_NUMBER })}
+              </p>
+            </div>
+          )}
           {methods.some((m) => m.method === "CARD") && <p className="mt-3 text-sm text-muted">{t.checkout.secureNote}</p>}
           {errors.paymentMethod && <p className="mt-2 text-sm text-danger">{errors.paymentMethod}</p>}
         </fieldset>
