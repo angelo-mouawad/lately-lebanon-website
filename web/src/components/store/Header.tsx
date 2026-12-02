@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { PublicCategory } from "@latelylebanon/shared";
 import { getMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
@@ -10,6 +10,7 @@ import { bagDrawer, cartCount, useCart, useWishlist } from "@/lib/shop-stores";
 import { Drawer } from "@/components/ui/Drawer";
 import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/ui/icons";
 import { SearchOverlay } from "./SearchOverlay";
+import { ShopMenu } from "./ShopMenu";
 
 const t = getMessages();
 
@@ -41,7 +42,8 @@ export function Header({ categories, storeName }: { categories: PublicCategory[]
           </button>
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex gap-8">
-              {NAV.map((item) => (
+              <ShopMenu categories={categories} current={pathname.startsWith("/shop")} />
+              {NAV.filter((item) => item.href !== "/shop").map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -100,9 +102,21 @@ export function Header({ categories, storeName }: { categories: PublicCategory[]
           </Link>
           <p className="label px-5 pt-8 pb-3 text-muted">{t.shop.category}</p>
           {categories.map((c) => (
-            <Link key={c.id} href={`/shop?category=${c.slug}`} className="px-5 py-2.5 text-[15px]">
-              {c.name}
-            </Link>
+            <Fragment key={c.id}>
+              <Link href={`/shop?category=${c.slug}`} onClick={() => setMenuOpen(false)} className="px-5 py-2.5 text-[15px]">
+                {c.name}
+              </Link>
+              {c.children.map((child) => (
+                <Link
+                  key={child.id}
+                  href={`/shop?category=${child.slug}`}
+                  onClick={() => setMenuOpen(false)}
+                  className="py-2 ps-10 pe-5 text-sm text-ink-soft"
+                >
+                  {child.name}
+                </Link>
+              ))}
+            </Fragment>
           ))}
         </nav>
       </Drawer>
