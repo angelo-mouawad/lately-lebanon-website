@@ -1,4 +1,4 @@
-import { whatsappNumbers, type PublicProduct, type StoreSettings } from "@latelylebanon/shared";
+import { plainText, whatsappNumbers, type PublicProduct, type StoreSettings } from "@latelylebanon/shared";
 import { SITE_URL } from "@/lib/config";
 
 /** Structured data for search engines. `<` is escaped so content can't close the script tag. */
@@ -86,7 +86,7 @@ export function productLd(p: PublicProduct, { shippingFeeCents }: { shippingFeeC
       {
         "@type": "Product",
         name: p.name,
-        description: p.seoDescription ?? p.description,
+        description: p.seoDescription ?? plainText(p.description),
         image: p.images.map((i) => i.lg),
         url,
         category: p.category.name,

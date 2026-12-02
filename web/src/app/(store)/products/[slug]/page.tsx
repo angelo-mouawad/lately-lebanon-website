@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { excerpt, formatWeight, type DeliveryZoneOption, type PublicProduct, type PublicProductCard, type StoreSettings } from "@latelylebanon/shared";
+import { excerpt, formatWeight, plainText, type DeliveryZoneOption, type PublicProduct, type PublicProductCard, type StoreSettings } from "@latelylebanon/shared";
 import { fmt, getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
 import { JsonLd, productLd } from "@/components/store/JsonLd";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductPurchase } from "@/components/store/ProductPurchase";
 import { RecentlyViewed } from "@/components/store/RecentlyViewed";
+import { RichText } from "@/components/ui/RichText";
 import { Container, ProductGrid, SectionHeading } from "@/components/store/sections";
 
 const t = getMessages();
@@ -95,11 +96,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <section className="border-t border-ink pt-5">
               <h2 className="label mb-3">{t.product.description}</h2>
               {product.description && (
-                <div className="prose-ll text-[15px] leading-relaxed text-ink-soft">
-                  {product.description.split(/\n{2,}/).map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
+                <RichText value={product.description} className="text-[15px] leading-relaxed text-ink-soft" />
               )}
               {product.weightGrams != null && (
                 <dl className="mt-4 flex gap-2 text-[15px]">
@@ -119,7 +116,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <div className="flex flex-col gap-2">
               <p className="label text-muted">{t.product.madeBy}</p>
               <p className="font-serif text-xl">{product.brand.name}</p>
-              <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{product.brand.story}</p>
+              <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{plainText(product.brand.story)}</p>
               <Link href={`/brands/${product.brand.slug}`} className="label link-underline self-start py-1">
                 {fmt(t.product.visitBrand, { brand: product.brand.name })}
               </Link>

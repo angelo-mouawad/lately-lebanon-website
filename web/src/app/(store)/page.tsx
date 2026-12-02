@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { HomeData, StoreSettings } from "@latelylebanon/shared";
+import { plainText, type HomeData, type StoreSettings } from "@latelylebanon/shared";
 import { fmt, getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
 import { ButtonLink } from "@/components/ui/Button";
@@ -75,7 +75,7 @@ export default async function HomePage() {
                     <p className="font-serif text-2xl leading-tight">
                       <span className="link-underline">{b.name}</span>
                     </p>
-                    <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{b.story}</p>
+                    <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{plainText(b.story)}</p>
                     <p className="label mt-auto pt-3 text-muted">
                       {b.productCount === 1 ? t.brands.productsOne : fmt(t.brands.products, { count: b.productCount })}
                     </p>

@@ -12,6 +12,7 @@ import { Field, Input, MoneyInput, Switch, Textarea } from "@/components/ui/Fiel
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { useToast } from "./Toast";
 import { Advanced, ErrorBlock, FormError, LoadingBlock, Section } from "./ui";
+import { RichTextEditor } from "./RichTextEditor";
 import { SingleImageUpload } from "./uploads";
 import { useAdminQuery } from "./use-admin-query";
 import { useSave } from "./use-save";
@@ -197,7 +198,7 @@ export function BrandForm({ brand }: { brand: AdminBrand | null }) {
             <Input value={draft.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
           <Field label="Their story" hint="Who they are, where they work and how they make things. Keep it short and real." error={errors.story}>
-            <Textarea rows={6} value={draft.story} onChange={(e) => set("story", e.target.value)} />
+            <RichTextEditor label="Their story" value={draft.story} onChange={(v) => set("story", v)} />
           </Field>
           <Field label="Instagram link" optional error={errors.instagramUrl}>
             <Input

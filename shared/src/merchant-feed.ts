@@ -1,3 +1,5 @@
+import { plainText } from "./rich-text";
+
 /**
  * Google Merchant Center product feed (RSS 2.0 with the g: namespace).
  * One item per variant, grouped with item_group_id when a product has several, so Shopping
@@ -44,7 +46,7 @@ const tagToWords = (tag: string) => tag.replace(/([a-z])([A-Z])/g, "$1 $2").repl
 
 /** Plain text for the feed: no blank-line runs, at most 5000 characters (Google's limit). */
 function plainDescription(text: string, fallback: string): string {
-  const clean = text.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim() || fallback;
+  const clean = plainText(text).replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim() || fallback;
   return clean.length > 5000 ? `${clean.slice(0, 4997)}...` : clean;
 }
 

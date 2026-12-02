@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { PublicBrandCard } from "@latelylebanon/shared";
+import { plainText, type PublicBrandCard } from "@latelylebanon/shared";
 import { fmt, getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
 import { Container } from "@/components/store/sections";
@@ -49,7 +49,7 @@ export default async function BrandsPage() {
                     <span className="link-underline">{b.name}</span>
                   </h2>
                 </div>
-                <p className="line-clamp-4 text-[15px] leading-relaxed text-ink-soft">{b.story}</p>
+                <p className="line-clamp-4 text-[15px] leading-relaxed text-ink-soft">{plainText(b.story)}</p>
                 <p className="label text-muted">
                   {b.productCount === 1 ? t.brands.productsOne : fmt(t.brands.products, { count: b.productCount })}
                 </p>

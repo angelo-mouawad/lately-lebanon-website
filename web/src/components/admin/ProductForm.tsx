@@ -23,6 +23,7 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { draftFromProduct, draftToInput, emptyDraft, type ProductDraft } from "./product-form-utils";
 import { useToast } from "./Toast";
 import { Advanced, FormError, Section } from "./ui";
+import { RichTextEditor } from "./RichTextEditor";
 import { PhotoManager } from "./uploads";
 import { useAdminQuery } from "./use-admin-query";
 import { useSave } from "./use-save";
@@ -160,7 +161,7 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
             hint="What it is, how it's made, what it's for. Two or three short paragraphs is plenty."
             error={errors.description}
           >
-            <Textarea rows={6} value={draft.description} onChange={(e) => set("description", e.target.value)} />
+            <RichTextEditor label="Description" value={draft.description} onChange={(v) => set("description", v)} />
           </Field>
           <Field
             label="Tags"

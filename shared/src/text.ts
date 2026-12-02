@@ -1,9 +1,11 @@
+import { plainText } from "./rich-text";
+
 /**
  * Shortens text for search results and link previews without cutting a word in half.
  * Collapses whitespace, cuts at the last full word that fits and adds an ellipsis.
  */
 export function excerpt(text: string, max = 160): string {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = plainText(text).replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(" ");

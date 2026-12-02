@@ -1,6 +1,7 @@
 export * from "./merchant-feed";
 export * from "./money";
 export * from "./phone";
+export * from "./rich-text";
 export * from "./slug";
 export * from "./text";
 export * from "./enums";

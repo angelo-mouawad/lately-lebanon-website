@@ -4,6 +4,7 @@ import { excerpt, type PublicBrand, type PublicProductCard } from "@latelylebano
 import { fmt, getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
 import { InstagramIcon } from "@/components/ui/icons";
+import { RichText } from "@/components/ui/RichText";
 import { Container, ProductGrid, SectionHeading } from "@/components/store/sections";
 
 const t = getMessages();
@@ -54,11 +55,7 @@ export default async function BrandPage({ params }: { params: Params }) {
               )}
             </div>
           </div>
-          <div className="prose-ll text-[17px] leading-relaxed text-ink-soft lg:col-span-6 lg:col-start-7">
-            {brand.story.split(/\n{2,}/).map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
+          <RichText value={brand.story} className="text-[17px] leading-relaxed text-ink-soft lg:col-span-6 lg:col-start-7" />
         </header>
 
         <section className="pt-16">
