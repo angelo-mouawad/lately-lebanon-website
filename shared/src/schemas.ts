@@ -259,6 +259,29 @@ export const productSchema = z
       ctx.addIssue({ code: "custom", path: ["options"], message: "Each option needs a different name" });
     }
   });
+const newPrice = cents("Please enter a price").min(1, "The price can't be $0");
+
+/** New prices for several products of one brand. */
+export const priceUpdateSchema = z.object({
+  products: z
+    .array(
+      z
+        .object({
+          id: z.number().int().positive(),
+          priceCents: newPrice,
+          compareAtCents: newPrice.nullable(),
+          variants: z.array(z.object({ id: z.number().int().positive(), priceCents: newPrice.nullable() })).max(200),
+        })
+        .refine((p) => p.compareAtCents == null || p.compareAtCents > p.priceCents, {
+          path: ["compareAtCents"],
+          message: "The old price should be higher than the price",
+        }),
+    )
+    .min(1, "There are no changes to save")
+    .max(1000)
+    .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length, "A product is listed twice"),
+});
+
 export type ProductInput = z.input<typeof productSchema>;
 export type ProductData = z.output<typeof productSchema>;
 

@@ -276,6 +276,17 @@ export interface AdminProduct {
   images: ImageSet[];
 }
 
+/** A product's prices, for changing a whole brand at once. A null variant price follows the product's. */
+export interface AdminPriceProduct {
+  id: number;
+  name: string;
+  status: ProductStatus;
+  image: ImageSet | null;
+  priceCents: number;
+  compareAtCents: number | null;
+  variants: { id: number; label: string; priceCents: number | null }[];
+}
+
 export interface AdminOrderRow {
   id: number;
   number: string;
