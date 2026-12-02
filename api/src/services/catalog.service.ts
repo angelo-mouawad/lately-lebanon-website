@@ -188,15 +188,19 @@ export async function listCategories(): Promise<PublicCategory[]> {
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: { _count: { select: { products: { where: visible } } } },
   });
-  const toPublic = (c: (typeof rows)[number]): PublicCategory => ({
-    id: c.id,
-    name: c.name,
-    slug: c.slug,
-    image: maybeImageSet(c.imageKey, c.name),
-    parentId: c.parentId,
-    productCount: c._count.products,
-    children: rows.filter((child) => child.parentId === c.id).map(toPublic),
-  });
+  const toPublic = (c: (typeof rows)[number]): PublicCategory => {
+    const children = rows.filter((child) => child.parentId === c.id).map(toPublic);
+    return {
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      image: maybeImageSet(c.imageKey, c.name),
+      parentId: c.parentId,
+      // Opening a category also lists its sub categories' products, so they count here too.
+      productCount: children.reduce((sum, child) => sum + child.productCount, c._count.products),
+      children,
+    };
+  };
   return rows.filter((c) => c.parentId == null).map(toPublic);
 }
 
