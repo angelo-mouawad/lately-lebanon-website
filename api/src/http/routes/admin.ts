@@ -14,6 +14,7 @@ import {
   orderStatusSchema,
   payoutSchema,
   priceUpdateSchema,
+  stockUpdateSchema,
   productSchema,
   promoCodeSchema,
   reorderSchema,
@@ -30,6 +31,7 @@ import * as categories from "../../services/categories.service";
 import { getDashboard } from "../../services/dashboard.service";
 import * as orders from "../../services/orders.service";
 import * as prices from "../../services/prices.service";
+import * as stockList from "../../services/stock-list.service";
 import * as products from "../../services/products.service";
 import * as promos from "../../services/promos.service";
 import * as settings from "../../services/settings.service";
@@ -170,6 +172,14 @@ adminRouter.get("/brands/:id/prices", async (req, res) => {
 
 adminRouter.put("/brands/:id/prices", async (req, res) => {
   res.json(await prices.updateBrandPrices(parseId(req.params.id), parse(priceUpdateSchema, req.body)));
+});
+
+adminRouter.get("/brands/:id/stock", async (req, res) => {
+  res.json(await stockList.listBrandStock(parseId(req.params.id)));
+});
+
+adminRouter.put("/brands/:id/stock", async (req, res) => {
+  res.json(await stockList.updateBrandStock(parseId(req.params.id), parse(stockUpdateSchema, req.body)));
 });
 
 adminRouter.delete("/brands/:id", async (req, res) => {

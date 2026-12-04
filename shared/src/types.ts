@@ -287,6 +287,22 @@ export interface AdminPriceProduct {
   variants: { id: number; label: string; priceCents: number | null }[];
 }
 
+/** A product with the stock of each size or colour, for changing a whole brand at once. */
+export interface AdminStockProduct {
+  id: number;
+  name: string;
+  status: ProductStatus;
+  image: ImageSet | null;
+  variants: { id: number; label: string; sku: string | null; stock: number }[];
+}
+
+export interface StockUpdateResult {
+  saved: number;
+  /** Sizes not saved because an order changed their stock meanwhile, with the stock now. */
+  skipped: { id: number; name: string; stock: number | null }[];
+  products: AdminStockProduct[];
+}
+
 export interface AdminOrderRow {
   id: number;
   number: string;

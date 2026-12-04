@@ -282,6 +282,17 @@ export const priceUpdateSchema = z.object({
     .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length, "A product is listed twice"),
 });
 
+const stockCount = z.number({ error: "Please enter how many are in stock" }).int("Use a whole number").min(0, "Stock can't be negative").max(100_000);
+
+/** New stock for several sizes of one brand. expected is the stock the page showed, to protect orders placed meanwhile. */
+export const stockUpdateSchema = z.object({
+  variants: z
+    .array(z.object({ id: z.number().int().positive(), stock: stockCount, expected: stockCount }))
+    .min(1, "There are no changes to save")
+    .max(5000)
+    .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length, "A size is listed twice"),
+});
+
 export type ProductInput = z.input<typeof productSchema>;
 export type ProductData = z.output<typeof productSchema>;
 
