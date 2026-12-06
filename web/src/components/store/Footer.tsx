@@ -89,7 +89,7 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-[1440px] px-4 py-5 text-xs text-muted sm:px-6 lg:px-10">
-          {new Date().getFullYear()} {t.footer.rights}
+          &copy; {new Date().getFullYear()} {t.footer.rights}
         </p>
       </div>
     </footer>
