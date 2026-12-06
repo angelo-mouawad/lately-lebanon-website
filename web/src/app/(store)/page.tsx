@@ -3,11 +3,14 @@ import Link from "next/link";
 import { plainText, type HomeData, type StoreSettings } from "@latelylebanon/shared";
 import { fmt, getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
-import { ButtonLink } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { Container, ProductGrid, SectionHeading } from "@/components/store/sections";
 
 const t = getMessages();
+
+/** Light buttons for the dark hero photo. */
+const heroButton =
+  "inline-flex h-14 items-center justify-center whitespace-nowrap border px-7 text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-150";
 
 export default async function HomePage() {
   const [home, settings] = await Promise.all([
@@ -18,21 +21,8 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <Container className="grid gap-8 pt-8 pb-16 lg:grid-cols-12 lg:gap-10 lg:pt-14 lg:pb-24">
-        <div className="flex flex-col justify-end gap-6 lg:col-span-5 lg:pb-4">
-          <p className="label text-terracotta">{t.home.kicker}</p>
-          <h1 className="font-serif text-display">{settings.heroHeading}</h1>
-          {settings.heroText && <p className="max-w-md text-[17px] leading-relaxed text-ink-soft">{settings.heroText}</p>}
-          <div className="flex flex-wrap gap-3 pt-2">
-            <ButtonLink href="/shop" size="lg">
-              {t.home.shopNow}
-            </ButtonLink>
-            <ButtonLink href="/brands" size="lg" variant="secondary">
-              {t.home.meetBrands}
-            </ButtonLink>
-          </div>
-        </div>
-        <div className="relative aspect-[4/3] border border-ink bg-sand-deep lg:col-span-7 lg:aspect-auto lg:min-h-[560px]">
+      <Container className="pt-4 pb-16 sm:pt-6 lg:pb-24">
+        <section className="relative isolate flex min-h-[520px] items-end overflow-hidden bg-ink sm:min-h-[560px] lg:h-[min(78vh,720px)]">
           {settings.heroImage && (
             <Image
               src={settings.heroImage.lg}
@@ -40,11 +30,26 @@ export default async function HomePage() {
               fill
               priority
               fetchPriority="high"
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="object-cover"
+              sizes="(min-width: 1440px) 1360px, 100vw"
+              className="-z-10 animate-hero-zoom object-cover"
             />
           )}
-        </div>
+          {/* Darkens the bottom left so the text stays readable on any photo. */}
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/35 to-ink/5 lg:bg-gradient-to-tr lg:from-ink/80 lg:via-ink/30 lg:to-transparent" />
+          <div className="flex w-full max-w-2xl animate-rise flex-col gap-5 p-6 text-paper sm:p-10 lg:p-14">
+            <p className="label text-sand">{t.home.kicker}</p>
+            <h1 className="font-serif text-4xl leading-[1.05] text-balance sm:text-5xl lg:text-6xl">{settings.heroHeading}</h1>
+            {settings.heroText && <p className="max-w-md text-[17px] leading-relaxed text-paper/85">{settings.heroText}</p>}
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
+              <Link href="/shop" className={`${heroButton} border-paper bg-paper text-ink hover:border-sand hover:bg-sand`}>
+                {t.home.shopNow}
+              </Link>
+              <Link href="/brands" className={`${heroButton} border-paper/70 text-paper hover:border-paper hover:bg-paper hover:text-ink`}>
+                {t.home.meetBrands}
+              </Link>
+            </div>
+          </div>
+        </section>
       </Container>
 
       {/* Featured brands */}
