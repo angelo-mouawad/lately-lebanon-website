@@ -235,7 +235,8 @@ export async function getHome(): Promise<HomeData> {
     featuredBrands: (brandIds.length ? inOrder(brandIds, brandRows) : brandRows).map(toBrandCard),
     featuredProducts: productIds.length ? inOrder(productIds, featured) : featured,
     newArrivals,
-    categories,
+    // Most products first. Ties keep the admin's order.
+    categories: [...categories].sort((x, y) => y.productCount - x.productCount),
     gallery,
   };
 }
