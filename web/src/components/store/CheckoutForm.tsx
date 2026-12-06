@@ -27,7 +27,7 @@ import { useQuote } from "./use-quote";
 const t = getMessages();
 
 /** Whish number customers can pay to by hand until the Whish merchant account is live. */
-const WHISH_MANUAL_NUMBER = "70 141 297";
+const WHISH_MANUAL_NUMBER = "03 770 360";
 
 const WHISH_LOGO = "/brand/payments-whish.png";
 
