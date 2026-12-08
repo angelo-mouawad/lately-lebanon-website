@@ -18,6 +18,7 @@ import { publicFetch } from "@/lib/public-api";
 import { clearCart, lastOrderStore, promoStore, usePromo } from "@/lib/shop-stores";
 import { zodFields } from "@/lib/zod-fields";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "./sections";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { WalletIcon } from "@/components/ui/icons";
 import { CartLines } from "./CartLines";
@@ -47,7 +48,7 @@ function MethodIcon({ method }: { method: PaymentMethod | "BOB" | "OMT" }) {
   if (method === "COD") return <WalletIcon className="size-7 shrink-0 text-olive" />;
   if (method === "CARD") return null;
   // eslint-disable-next-line @next/next/no-img-element -- tiny static logo
-  return <img src={LOGOS[method].src} alt="" width={LOGOS[method].width} height={28} className="h-7 w-auto shrink-0 rounded-md" />;
+  return <img src={LOGOS[method].src} alt="" width={LOGOS[method].width} height={28} className="h-7 w-auto shrink-0" />;
 }
 
 interface Customer {
@@ -82,12 +83,11 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
 
   if (lines.length === 0 && !busy && !redirecting) {
     return (
-      <div className="flex flex-col items-start gap-4 border border-dashed border-line-strong p-10">
-        <p className="font-serif text-2xl">{t.checkout.emptyBag}</p>
+      <EmptyState title={t.checkout.emptyBag}>
         <ButtonLink href="/shop" variant="secondary">
           {t.cart.continue}
         </ButtonLink>
-      </div>
+      </EmptyState>
     );
   }
 
