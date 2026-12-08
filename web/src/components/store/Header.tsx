@@ -93,11 +93,11 @@ export function Header({ categories, storeName }: { categories: PublicCategory[]
       <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title={t.nav.menu} side="left" closeLabel={t.nav.close}>
         <nav aria-label="Mobile" className="flex flex-col">
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="border-b border-line px-5 py-4 font-serif text-2xl">
+            <Link key={item.href} href={item.href} className="border-b border-line px-5 py-4 font-serif text-subheading">
               {item.label}
             </Link>
           ))}
-          <Link href="/saved" className="border-b border-line px-5 py-4 font-serif text-2xl">
+          <Link href="/saved" className="border-b border-line px-5 py-4 font-serif text-subheading">
             {t.nav.wishlist}
           </Link>
           <p className="label px-5 pt-8 pb-3 text-muted">{t.shop.category}</p>
