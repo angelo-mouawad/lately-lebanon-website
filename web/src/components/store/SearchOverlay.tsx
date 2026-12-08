@@ -10,6 +10,7 @@ import { fmt, getMessages } from "@/i18n";
 import { publicFetch } from "@/lib/public-api";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ChipLink } from "@/components/ui/Chip";
 import { useDialog } from "@/components/ui/use-dialog";
 
 const t = getMessages();
@@ -103,9 +104,9 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   <ul className="flex flex-wrap gap-2">
                     {results.brands.map((b) => (
                       <li key={b.slug}>
-                        <Link href={`/brands/${b.slug}`} onClick={onClose} className="inline-block border border-ink px-3 py-1.5 text-sm hover:bg-ink hover:text-paper">
+                        <ChipLink href={`/brands/${b.slug}`} onClick={onClose}>
                           {b.name}
-                        </Link>
+                        </ChipLink>
                       </li>
                     ))}
                   </ul>

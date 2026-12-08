@@ -17,9 +17,9 @@ export function Chip({ children, onRemove, removeLabel, className }: { children:
 }
 
 /** A chip that links somewhere, for quick links like popular searches. */
-export function ChipLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+export function ChipLink({ href, children, className, onClick }: { href: string; children: ReactNode; className?: string; onClick?: () => void }) {
   return (
-    <Link href={href} className={cn(chip, "hover:border-ink", className)}>
+    <Link href={href} onClick={onClick} className={cn(chip, "hover:border-ink", className)}>
       {children}
     </Link>
   );
