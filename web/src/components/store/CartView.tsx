@@ -3,6 +3,7 @@
 import { getMessages } from "@/i18n";
 import { usePromo } from "@/lib/shop-stores";
 import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "./sections";
 import { CartLines, FreeDeliveryNote } from "./CartLines";
 import { PromoField, Totals } from "./OrderSummary";
 import { useQuote } from "./use-quote";
@@ -15,13 +16,11 @@ export function CartView() {
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 border border-dashed border-line-strong p-10">
-        <p className="font-serif text-2xl">{t.cart.empty}</p>
-        <p className="text-body text-muted">{t.cart.emptyHint}</p>
+      <EmptyState title={t.cart.empty} text={t.cart.emptyHint}>
         <ButtonLink href="/shop" variant="secondary">
           {t.cart.continue}
         </ButtonLink>
-      </div>
+      </EmptyState>
     );
   }
 
