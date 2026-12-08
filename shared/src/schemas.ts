@@ -134,6 +134,10 @@ export const productListQuerySchema = z.object({
     .enum(["1", "true"])
     .optional()
     .transform((v) => Boolean(v)),
+  onSale: z
+    .enum(["1", "true"])
+    .optional()
+    .transform((v) => Boolean(v)),
   sort: z.enum(PRODUCT_SORTS).optional().default("newest"),
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).max(500).optional().default(1),

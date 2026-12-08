@@ -7,6 +7,7 @@ import type {
   PublicBrand,
   PublicCategory,
   PublicProduct,
+  ProductFacets,
   PublicProductCard,
   SearchSuggestion,
 } from "@latelylebanon/shared";
@@ -57,19 +58,29 @@ async function productIdsWithTag(q: string): Promise<number[]> {
   return rows.map((r) => Number(r.id));
 }
 
-export async function listProducts(query: ProductListQuery): Promise<Paginated<PublicProductCard>> {
+type FilterKey = "brand" | "price" | "inStock" | "onSale";
+
+const inStockWhere: Prisma.ProductWhereInput = { variants: { some: { stock: { gt: 0 } } } };
+// A product is on sale when it has a "was" price above its current price.
+const onSaleWhere = (): Prisma.ProductWhereInput => ({ compareAtCents: { gt: prisma.product.fields.priceCents } });
+
+/** Turns the shop filters into a query. Filters named in skip are left out, for counting facets. */
+async function productWhere(query: ProductListQuery, skip: FilterKey[] = []): Promise<Prisma.ProductWhereInput> {
   const and: Prisma.ProductWhereInput[] = [visible];
 
   if (query.category) {
     const ids = await categoryAndChildrenIds(query.category);
     and.push({ categoryId: { in: ids ?? [] } });
   }
-  if (query.brand) {
+  if (query.brand && !skip.includes("brand")) {
     and.push({ brand: { slug: { in: query.brand.split(",").filter(Boolean) } } });
   }
-  if (query.min != null) and.push({ priceCents: { gte: Math.round(query.min * 100) } });
-  if (query.max != null) and.push({ priceCents: { lte: Math.round(query.max * 100) } });
-  if (query.inStock) and.push({ variants: { some: { stock: { gt: 0 } } } });
+  if (!skip.includes("price")) {
+    if (query.min != null) and.push({ priceCents: { gte: Math.round(query.min * 100) } });
+    if (query.max != null) and.push({ priceCents: { lte: Math.round(query.max * 100) } });
+  }
+  if (query.inStock && !skip.includes("inStock")) and.push(inStockWhere);
+  if (query.onSale && !skip.includes("onSale")) and.push(onSaleWhere());
   if (query.q) {
     const tagged = await productIdsWithTag(query.q);
     and.push({
@@ -82,7 +93,34 @@ export async function listProducts(query: ProductListQuery): Promise<Paginated<P
       ],
     });
   }
+  return { AND: and };
+}
 
+/** Counts behind the shop filters, so each option shows how many products it would leave. */
+export async function productFacets(query: ProductListQuery): Promise<ProductFacets> {
+  const [brandWhere, priceWhere, stockWhere, saleWhere] = await Promise.all([
+    productWhere(query, ["brand"]),
+    productWhere(query, ["price"]),
+    productWhere(query, ["inStock"]),
+    productWhere(query, ["onSale"]),
+  ]);
+  const [byBrand, price, inStock, onSale] = await Promise.all([
+    prisma.product.groupBy({ by: ["brandId"], where: brandWhere, _count: { _all: true } }),
+    prisma.product.aggregate({ where: priceWhere, _min: { priceCents: true }, _max: { priceCents: true } }),
+    prisma.product.count({ where: { AND: [stockWhere, inStockWhere] } }),
+    prisma.product.count({ where: { AND: [saleWhere, onSaleWhere()] } }),
+  ]);
+  const brandSlugs = await prisma.brand.findMany({ where: { id: { in: byBrand.map((b) => b.brandId) } }, select: { id: true, slug: true } });
+  const slugById = new Map(brandSlugs.map((b) => [b.id, b.slug]));
+  return {
+    brands: Object.fromEntries(byBrand.flatMap((b) => (slugById.has(b.brandId) ? [[slugById.get(b.brandId)!, b._count._all]] : []))),
+    price: price._min.priceCents != null && price._max.priceCents != null ? { minCents: price._min.priceCents, maxCents: price._max.priceCents } : null,
+    inStock,
+    onSale,
+  };
+}
+
+export async function listProducts(query: ProductListQuery): Promise<Paginated<PublicProductCard>> {
   const orderBy: Prisma.ProductOrderByWithRelationInput[] =
     query.sort === "price-asc"
       ? [{ priceCents: "asc" }, { id: "desc" }]
@@ -92,7 +130,7 @@ export async function listProducts(query: ProductListQuery): Promise<Paginated<P
           ? [{ name: "asc" }]
           : newestFirst;
 
-  const where = { AND: and };
+  const where = await productWhere(query);
   const [total, rows] = await Promise.all([
     prisma.product.count({ where }),
     prisma.product.findMany({

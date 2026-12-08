@@ -120,6 +120,16 @@ export interface HeroTile {
   image: ImageSet | null;
 }
 
+/** Live counts for the shop filters, for the products matching the other filters. */
+export interface ProductFacets {
+  /** Products per brand slug, ignoring the brand filter itself so more brands can be added. */
+  brands: Record<string, number>;
+  /** Cheapest and dearest price in cents, ignoring the price filter. Null when nothing matches. */
+  price: { minCents: number; maxCents: number } | null;
+  inStock: number;
+  onSale: number;
+}
+
 export interface HomeData {
   featuredBrands: PublicBrandCard[];
   featuredProducts: PublicProductCard[];

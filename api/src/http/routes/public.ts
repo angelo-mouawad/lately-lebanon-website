@@ -48,6 +48,10 @@ publicRouter.get("/products", async (req, res) => {
   res.json(await catalog.listProducts(parse(productListQuerySchema, req.query)));
 });
 
+publicRouter.get("/products/facets", async (req, res) => {
+  res.json(await catalog.productFacets(parse(productListQuerySchema, req.query)));
+});
+
 publicRouter.get("/products/:slug", async (req, res) => {
   res.json(await catalog.getProduct(parse(slugParam, req.params.slug)));
 });
