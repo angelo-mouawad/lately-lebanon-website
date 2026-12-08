@@ -60,7 +60,7 @@ export const pagesEn = {
       {
         heading: "How do I pay?",
         paragraphs: [
-          "Cash on delivery works everywhere. Card and Whish payments are shown at checkout when they're available. Card payments happen on the bank's secure page, so we never see your card details.",
+          "Cash on delivery works everywhere. Card, Whish, BoB and OMT payments are shown at checkout when they're available. Until then you can pay by Whish, BoB or OMT transfer, as explained at checkout. Card payments happen on the bank's secure page, so we never see your card details.",
         ],
       },
       {

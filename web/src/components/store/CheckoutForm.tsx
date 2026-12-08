@@ -26,15 +26,33 @@ import { useQuote } from "./use-quote";
 
 const t = getMessages();
 
-/** Whish number customers can pay to by hand until the Whish merchant account is live. */
-const WHISH_MANUAL_NUMBER = "03 770 360";
+/** Number customers send Whish, BoB or OMT transfers to by hand until the merchant accounts are live. */
+const MANUAL_TRANSFER_NUMBER = "03 770 360";
 
 const WHISH_LOGO = "/brand/payments-whish.png";
 
-function MethodIcon({ method }: { method: PaymentMethod }) {
+/** Ways to pay that are shown crossed out until their online payment is switched on. */
+const MANUAL_METHODS = [
+  { key: "WHISH", label: t.checkout.whishLabel },
+  { key: "BOB", label: t.checkout.bobLabel },
+  { key: "OMT", label: t.checkout.omtLabel },
+] as const;
+
+/** A small lettered badge, for transfer services without a logo file. */
+function TextBadge({ text, className }: { text: string; className: string }) {
+  return (
+    <span aria-hidden className={cn("flex size-7 shrink-0 items-center justify-center rounded-md text-[9px] font-bold tracking-wide text-paper", className)}>
+      {text}
+    </span>
+  );
+}
+
+function MethodIcon({ method }: { method: PaymentMethod | "BOB" | "OMT" }) {
   if (method === "COD") return <CashIcon className="size-7 shrink-0 text-olive" />;
   // eslint-disable-next-line @next/next/no-img-element -- tiny static logo
   if (method === "WHISH") return <img src={WHISH_LOGO} alt="" width={28} height={28} className="size-7 shrink-0" />;
+  if (method === "BOB") return <TextBadge text="BoB" className="bg-[#1d3f8f]" />;
+  if (method === "OMT") return <TextBadge text="OMT" className="bg-[#f2b705] text-ink" />;
   return null;
 }
 
@@ -57,6 +75,7 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
+  const manual = MANUAL_METHODS.filter((m) => !methods.some((x) => x.method === m.key));
   const { lines, quote } = useQuote({ zoneId: customer.zoneId, promoCode: promoCode || null, enabled: !redirecting });
 
   const set = <K extends keyof Customer>(key: K, value: Customer[K]) => {
@@ -190,29 +209,27 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
                 <MethodIcon method={m.method} />
               </label>
             ))}
-            {!methods.some((m) => m.method === "WHISH") && (
-              <div className="flex items-start gap-3 bg-paper p-4 opacity-60" aria-disabled="true">
+            {manual.map((m) => (
+              <div key={m.key} className="flex items-start gap-3 bg-paper p-4 opacity-60" aria-disabled="true">
                 <input
                   type="radio"
                   name="payment"
                   disabled
-                  aria-label={`${t.checkout.whishLabel}: ${t.checkout.whishUnavailable}`}
+                  aria-label={`${m.label}: ${t.checkout.manualUnavailable}`}
                   className="mt-0.5 size-5 shrink-0 cursor-not-allowed border border-line-strong bg-sand"
                 />
                 <span className="flex flex-1 flex-col">
-                  <span className="font-medium line-through">{t.checkout.whishLabel}</span>
-                  <span className="text-sm text-muted">{t.checkout.whishUnavailable}</span>
+                  <span className="font-medium line-through">{m.label}</span>
+                  <span className="text-sm text-muted">{t.checkout.manualUnavailable}</span>
                 </span>
-                <MethodIcon method="WHISH" />
+                <MethodIcon method={m.key} />
               </div>
-            )}
+            ))}
           </div>
-          {!methods.some((m) => m.method === "WHISH") && (
+          {manual.length > 0 && (
             <div className="mt-3 border border-line bg-sand p-4 text-sm leading-relaxed">
-              <p className="font-medium">{t.checkout.whishManualTitle}</p>
-              <p className="mt-1 text-ink-soft">
-                {fmt(t.checkout.whishManualNote, { number: WHISH_MANUAL_NUMBER })}
-              </p>
+              <p className="font-medium">{t.checkout.manualTitle}</p>
+              <p className="mt-1 text-ink-soft">{fmt(t.checkout.manualNote, { number: MANUAL_TRANSFER_NUMBER.replace(/ /g, "\u00a0") })}</p>
             </div>
           )}
           {methods.some((m) => m.method === "CARD") && <p className="mt-3 text-sm text-muted">{t.checkout.secureNote}</p>}
