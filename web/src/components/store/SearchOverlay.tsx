@@ -79,7 +79,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t.search.placeholder}
-            className="h-20 w-full bg-transparent font-serif text-2xl placeholder:text-muted/70 focus:outline-none sm:text-3xl"
+            className="h-20 w-full bg-transparent font-serif text-subheading placeholder:text-muted/70 focus:outline-none sm:text-heading"
           />
           <button type="button" onClick={onClose} className="-mr-2 p-2" aria-label={t.nav.close}>
             <CloseIcon className="size-6" />
