@@ -64,7 +64,7 @@ export function Confirmation() {
   if (failed) {
     return (
       <div className="flex max-w-2xl flex-col items-start gap-6">
-        <h1 className="font-serif text-5xl leading-none">{t.errors.generic}</h1>
+        <h1 className="font-serif text-title text-balance">{t.errors.generic}</h1>
         <p className="text-lead text-ink-soft">{t.confirmation.paymentFailed}</p>
         <ButtonLink href="/checkout">{t.cart.checkout}</ButtonLink>
       </div>
@@ -75,11 +75,11 @@ export function Confirmation() {
     <div className="grid gap-12 lg:grid-cols-12">
       <div className="flex flex-col items-start gap-6 lg:col-span-5">
         <p className="label text-terracotta">{t.confirmation.title}</p>
-        <h1 className="font-serif text-title">{t.confirmation.heading}</h1>
+        <h1 className="font-serif text-title text-balance">{t.confirmation.heading}</h1>
         {number && (
-          <div className="border border-ink px-5 py-4">
+          <div className="border border-line bg-paper px-6 py-4">
             <p className="label text-muted">{t.confirmation.number}</p>
-            <p className="font-serif text-3xl tabular-nums">{number}</p>
+            <p className="font-serif text-subheading tabular-nums">{number}</p>
           </div>
         )}
         <p className="max-w-md text-lead text-ink-soft">{pending ? t.confirmation.paymentPending : t.confirmation.text}</p>
