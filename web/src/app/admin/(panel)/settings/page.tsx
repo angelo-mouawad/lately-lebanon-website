@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
+  HERO_TILE_MAX,
   settingsSchema,
+  type HeroTile,
   type AdminBrandRow,
   type AdminProductRow,
   type AdminSettings,
@@ -103,10 +105,16 @@ function OrderedPicker({
   );
 }
 
+const emptyTile: HeroTile = { heading: "", text: "", linkLabel: "", href: "", image: null };
+
+/** Always two slots, so an empty one can be filled in later. A card with nothing typed in is left off. */
+const tileSlots = (tiles: HeroTile[]) => Array.from({ length: HERO_TILE_MAX }, (_, i) => tiles[i] ?? emptyTile);
+const isBlank = (t: HeroTile) => !t.heading.trim() && !t.text.trim() && !t.linkLabel.trim() && !t.href.trim() && !t.image;
+
 function SettingsForm({ initial }: { initial: AdminSettings }) {
   const { notify } = useToast();
   const save = useSave();
-  const [s, setS] = useState(initial);
+  const [s, setS] = useState({ ...initial, heroTiles: tileSlots(initial.heroTiles) });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [productSearch, setProductSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -145,6 +153,8 @@ function SettingsForm({ initial }: { initial: AdminSettings }) {
   }, []);
 
   const set = <K extends keyof AdminSettings>(key: K, value: AdminSettings[K]) => setS((prev) => ({ ...prev, [key]: value }));
+  const setTile = (index: number, patch: Partial<HeroTile>) =>
+    setS((prev) => ({ ...prev, heroTiles: prev.heroTiles.map((t, i) => (i === index ? { ...t, ...patch } : t)) }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -160,6 +170,7 @@ function SettingsForm({ initial }: { initial: AdminSettings }) {
       heroHeading: s.heroHeading,
       heroText: s.heroText,
       heroImageKey: s.heroImage?.key ?? null,
+      heroTiles: s.heroTiles.filter((t) => !isBlank(t)).map(({ image, ...t }) => ({ ...t, imageKey: image?.key ?? null })),
       aboutImageKey: s.aboutImage?.key ?? null,
       featuredBrandIds: s.featuredBrandIds,
       featuredProductIds: s.featuredProductIds,
@@ -174,7 +185,7 @@ function SettingsForm({ initial }: { initial: AdminSettings }) {
     setErrors({});
     const saved = await save.run(() => adminFetch<AdminSettings>("/settings", { method: "PUT", body }));
     if (saved) {
-      setS(saved);
+      setS({ ...saved, heroTiles: tileSlots(saved.heroTiles) });
       notify("Saved. The website updates in a few seconds.");
     }
   }
@@ -207,6 +218,45 @@ function SettingsForm({ initial }: { initial: AdminSettings }) {
           <span className="text-sm font-medium">Main photo</span>
           <SingleImageUpload value={s.heroImage} onChange={(v) => set("heroImage", v)} kind="hero" aspect="aspect-4/3" hint="A wide photo, at least 1600 px across." />
         </div>
+      </Section>
+
+      <Section
+        title="Cards beside the main photo"
+        description="Two smaller cards next to the big photo, each linking to part of the shop. Clear every box of a card to hide it."
+      >
+        {s.heroTiles.map((tile, i) => {
+          // Blank cards are left out when saving, so error numbers count only the filled in ones.
+          const n = s.heroTiles.slice(0, i).filter((t) => !isBlank(t)).length;
+          const err = (field: string) => errors[`heroTiles.${n}.${field}`];
+          return (
+            <fieldset key={i} className="flex flex-col gap-4 border-t border-line pt-5 first:border-t-0 first:pt-0">
+              <legend className="label mb-3 text-muted">Card {i + 1}</legend>
+              <Field label="Heading" error={isBlank(tile) ? undefined : err("heading")}>
+                <Input value={tile.heading} onChange={(e) => setTile(i, { heading: e.target.value })} placeholder="Handcrafted Elegance." />
+              </Field>
+              <Field label="Short text" optional error={isBlank(tile) ? undefined : err("text")}>
+                <Input value={tile.text} onChange={(e) => setTile(i, { text: e.target.value })} placeholder="Artisan bags & statement accessories." />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Link text" error={isBlank(tile) ? undefined : err("linkLabel")}>
+                  <Input value={tile.linkLabel} onChange={(e) => setTile(i, { linkLabel: e.target.value })} placeholder="Shop Fashion" />
+                </Field>
+                <Field label="Links to" hint="A page on this site, for example /shop?category=skin-care" error={isBlank(tile) ? undefined : err("href")}>
+                  <Input value={tile.href} onChange={(e) => setTile(i, { href: e.target.value })} placeholder="/shop?category=fashion-and-accessories" />
+                </Field>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">Picture</span>
+                <SingleImageUpload
+                  value={tile.image}
+                  onChange={(v) => setTile(i, { image: v })}
+                  kind="product"
+                  hint="A product photo on a plain light background works best."
+                />
+              </div>
+            </fieldset>
+          );
+        })}
       </Section>
 
       <Section title="About page" description="The photo under the About Lately Lebanon title.">

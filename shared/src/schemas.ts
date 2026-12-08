@@ -359,6 +359,21 @@ export const deliveryZoneSchema = z.object({
   sortOrder: z.number().int().min(0).default(0),
 });
 
+export const HERO_TILE_MAX = 2;
+
+export const heroTileSchema = z.object({
+  heading: text(60, "Please enter a heading"),
+  text: z.string().trim().max(120, "Keep this under 120 characters").default(""),
+  linkLabel: text(40, "Please enter the link text"),
+  href: z
+    .string({ error: "Please enter where the card links to" })
+    .trim()
+    .min(1, "Please enter where the card links to")
+    .max(255)
+    .refine((v) => /^\/(?!\/)/.test(v) || /^https:\/\//.test(v), "Start the link with / for a page on this site, or https://"),
+  imageKey: imageKey.nullish(),
+});
+
 export const settingsSchema = z.object({
   storeName: text(80),
   whatsappNumber: optionalLebanesePhone,
@@ -371,6 +386,7 @@ export const settingsSchema = z.object({
   heroHeading: text(120),
   heroText: z.string().trim().max(400).default(""),
   heroImageKey: imageKey.nullish(),
+  heroTiles: z.array(heroTileSchema).max(HERO_TILE_MAX).default([]),
   aboutImageKey: imageKey.nullish(),
   featuredBrandIds: z.array(z.number().int().positive()).max(12),
   featuredProductIds: z.array(z.number().int().positive()).max(24),

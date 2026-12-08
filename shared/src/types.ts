@@ -105,8 +105,19 @@ export interface StoreSettings {
   heroHeading: string;
   heroText: string;
   heroImage: ImageSet | null;
+  /** Up to two cards beside the main photo. */
+  heroTiles: HeroTile[];
   /** Photo on the About page, under the title. */
   aboutImage: ImageSet | null;
+}
+
+/** A small card next to the big home page photo, linking to part of the shop. */
+export interface HeroTile {
+  heading: string;
+  text: string;
+  linkLabel: string;
+  href: string;
+  image: ImageSet | null;
 }
 
 export interface HomeData {
@@ -420,6 +431,7 @@ export interface AdminSettings {
   heroHeading: string;
   heroText: string;
   heroImage: ImageSet | null;
+  heroTiles: HeroTile[];
   aboutImage: ImageSet | null;
   featuredBrandIds: number[];
   featuredProductIds: number[];

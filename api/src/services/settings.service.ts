@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import type { AdminSettings, StoreSettings, settingsSchema } from "@latelylebanon/shared";
+import type { AdminSettings, HeroTile, StoreSettings, settingsSchema } from "@latelylebanon/shared";
+import { storedTiles } from "./hero-tiles";
 import { prisma, type Db } from "../lib/prisma";
 import { maybeImageSet } from "../storage/images";
 import { deleteUnusedImages } from "./image-cleanup";
@@ -16,6 +17,9 @@ const DEFAULTS = {
   featuredBrandIds: [],
   featuredProductIds: [],
 };
+
+const toHeroTiles = (value: unknown): HeroTile[] =>
+  storedTiles(value).map(({ imageKey, ...t }) => ({ ...t, image: maybeImageSet(imageKey, t.heading) }));
 
 /** Settings is a single row with id 1. It's created with defaults the first time it's read. */
 export async function loadSettings(db: Db = prisma) {
@@ -39,6 +43,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     heroHeading: s.heroHeading,
     heroText: s.heroText,
     heroImage: maybeImageSet(s.heroImageKey, s.heroHeading),
+    heroTiles: toHeroTiles(s.heroTiles),
     aboutImage: maybeImageSet(s.aboutImageKey, "About Lately Lebanon"),
   };
 }
@@ -57,6 +62,7 @@ export async function getAdminSettings(): Promise<AdminSettings> {
     heroHeading: s.heroHeading,
     heroText: s.heroText,
     heroImage: maybeImageSet(s.heroImageKey, s.heroHeading),
+    heroTiles: toHeroTiles(s.heroTiles),
     aboutImage: maybeImageSet(s.aboutImageKey, "About Lately Lebanon"),
     featuredBrandIds: asNumberArray(s.featuredBrandIds),
     featuredProductIds: asNumberArray(s.featuredProductIds),
@@ -66,8 +72,9 @@ export async function getAdminSettings(): Promise<AdminSettings> {
 export async function updateSettings(data: z.output<typeof settingsSchema>): Promise<AdminSettings> {
   const previous = await loadSettings();
   await prisma.settings.update({ where: { id: 1 }, data });
+  const keep = new Set([data.heroImageKey, data.aboutImageKey, ...data.heroTiles.map((t) => t.imageKey)]);
   await deleteUnusedImages(
-    [previous.heroImageKey, previous.aboutImageKey].filter((k) => k !== data.heroImageKey && k !== data.aboutImageKey),
+    [previous.heroImageKey, previous.aboutImageKey, ...storedTiles(previous.heroTiles).map((t) => t.imageKey)].filter((k) => !keep.has(k)),
   );
   refreshWebsite("settings", "catalog");
   return getAdminSettings();

@@ -388,6 +388,8 @@ model Settings {
   heroHeading                String   @db.VarChar(120)
   heroText                   String   @db.VarChar(400)
   heroImageKey               String?  @db.VarChar(255)
+  /// { heading, text, linkLabel, href, imageKey }[]
+  heroTiles                  Json?
   aboutImageKey              String?  @db.VarChar(255)
   /// number[]
   featuredBrandIds           Json
