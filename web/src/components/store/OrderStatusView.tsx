@@ -62,7 +62,7 @@ export function OrderStatusView({ order }: { order: TrackedOrder }) {
             <dt className="text-ink-soft">{t.cart.delivery}</dt>
             <dd className="tabular-nums">{order.deliveryFeeCents === 0 ? t.common.free : formatUSD(order.deliveryFeeCents)}</dd>
           </div>
-          <div className="flex justify-between border-t border-ink pt-3 text-lg">
+          <div className="flex justify-between border-t border-line-strong pt-3 text-card">
             <dt>{t.track.total}</dt>
             <dd className="tabular-nums">{formatUSD(order.totalCents)}</dd>
           </div>
