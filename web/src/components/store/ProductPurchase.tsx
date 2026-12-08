@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { addToCart, bagDrawer } from "@/lib/shop-stores";
 import { whatsappShareLink } from "@/lib/whatsapp";
 import { SITE_URL } from "@/lib/config";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { QuantityStepper } from "./CartLines";
 import { Price } from "./Price";
@@ -131,11 +131,11 @@ export function ProductPurchase({
         {stock > 0 && (
           <QuantityStepper value={quantity} max={Math.min(20, stock)} onChange={setQuantity} label={t.product.quantity} />
         )}
-        <Button size="lg" onClick={add} disabled={!variant || stock === 0} className="h-14 min-w-44 flex-1">
+        <Button size="lg" onClick={add} disabled={!variant || stock === 0} className="min-w-44 flex-1">
           {stock === 0 && variant ? t.product.soldOut : added ? t.product.added : `${t.product.addToBag}  ${formatUSD(price * quantity)}`}
         </Button>
         {stock > 0 && (
-          <Button size="lg" variant="secondary" onClick={buyNow} disabled={!variant} className="h-14 min-w-36 flex-1">
+          <Button size="lg" variant="secondary" onClick={buyNow} disabled={!variant} className="min-w-36 flex-1">
             {t.product.buyNow}
           </Button>
         )}
@@ -147,7 +147,7 @@ export function ProductPurchase({
           href={whatsappShareLink(`${fmt(t.product.shareText, { name: product.name })} ${SITE_URL}/products/${product.slug}`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-14 items-center justify-center gap-2 border border-ink px-5 text-sm tracking-wide hover:bg-ink hover:text-paper"
+          className={buttonClass("secondary", "lg", "gap-2")}
         >
           <WhatsAppIcon className="size-5" />
           {t.product.share}

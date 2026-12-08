@@ -4,6 +4,7 @@ import type { PublicProductCard } from "@latelylebanon/shared";
 import { getMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { toggleWishlist, useWishlist } from "@/lib/shop-stores";
+import { buttonClass } from "@/components/ui/Button";
 import { HeartIcon } from "@/components/ui/icons";
 
 const t = getMessages();
@@ -17,7 +18,7 @@ export function WishlistButton({ product, variant = "icon" }: { product: PublicP
         type="button"
         onClick={() => toggleWishlist(product)}
         aria-pressed={saved}
-        className="inline-flex h-14 items-center justify-center gap-2 border border-ink px-5 text-sm tracking-wide hover:bg-ink hover:text-paper"
+        className={buttonClass("secondary", "lg", "gap-2")}
       >
         <HeartIcon className="size-5" filled={saved} />
         {saved ? t.product.saved : t.product.save}
