@@ -4,6 +4,8 @@ import { useState } from "react";
 import { formatUSD, type QuoteResult } from "@latelylebanon/shared";
 import { fmt, getMessages } from "@/i18n";
 import { promoStore, usePromo } from "@/lib/shop-stores";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 const t = getMessages();
@@ -107,7 +109,7 @@ export function PromoField({ quote, error }: { quote: QuoteResult | null; error?
       <label htmlFor="promo" className="sr-only">
         {t.cart.promoLabel}
       </label>
-      <input
+      <Input
         id="promo"
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -119,11 +121,11 @@ export function PromoField({ quote, error }: { quote: QuoteResult | null; error?
         }}
         placeholder={t.cart.promoLabel}
         autoCapitalize="characters"
-        className="h-11 w-full border border-line-strong bg-paper px-3 text-sm uppercase placeholder:normal-case focus:border-ink focus:outline-none"
+        className="border-line-strong uppercase placeholder:normal-case"
       />
-      <button type="button" onClick={apply} disabled={!text.trim()} className="h-11 shrink-0 border border-ink px-4 text-sm hover:bg-ink hover:text-paper disabled:opacity-40">
+      <Button variant="secondary" onClick={apply} disabled={!text.trim()} className="shrink-0">
         {t.cart.promoApply}
-      </button>
+      </Button>
     </div>
   );
 }
