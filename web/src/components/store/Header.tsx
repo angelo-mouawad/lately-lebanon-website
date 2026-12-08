@@ -71,10 +71,10 @@ export function Header({ categories, storeName }: { categories: PublicCategory[]
 
         <div className="flex items-center justify-end gap-0.5 sm:gap-2">
           <button type="button" className="p-2" onClick={() => setSearchOpen(true)} aria-label={t.nav.search}>
-            <SearchIcon className="size-[22px]" />
+            <SearchIcon className="size-6" />
           </button>
           <Link href="/saved" className="relative hidden p-2 sm:block" aria-label={`${t.nav.wishlist} (${saved.length})`}>
-            <HeartIcon className="size-[22px]" filled={saved.length > 0} />
+            <HeartIcon className="size-6" filled={saved.length > 0} />
           </Link>
           <button
             type="button"
@@ -82,7 +82,7 @@ export function Header({ categories, storeName }: { categories: PublicCategory[]
             onClick={() => bagDrawer.open()}
             aria-label={`${t.nav.bag} (${count})`}
           >
-            <BagIcon className="size-[22px]" />
+            <BagIcon className="size-6" />
             <span className="min-w-4 text-sm tabular-nums" aria-hidden>
               {count > 0 ? count : ""}
             </span>
