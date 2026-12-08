@@ -37,7 +37,7 @@ export function WhatsAppButton({ numbers }: { numbers: string[] }) {
       <summary aria-label={t.whatsapp.button} className={buttonClass}>
         <WhatsAppIcon className="size-7" />
       </summary>
-      <div className="absolute right-0 bottom-16 w-60 border border-ink bg-paper rtl:right-auto rtl:left-0">
+      <div className="absolute right-0 bottom-16 w-60 border border-line-strong bg-paper rtl:right-auto rtl:left-0">
         <p className="label border-b border-line px-4 py-3 text-muted">{t.whatsapp.chooseNumber}</p>
         <ul>
           {numbers.map((n) => (
