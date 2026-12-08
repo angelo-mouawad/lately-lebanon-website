@@ -6,7 +6,7 @@ import { WhatsAppIcon } from "@/components/ui/icons";
 const t = getMessages();
 
 const buttonClass =
-  "flex size-14 cursor-pointer list-none items-center justify-center border border-ink bg-olive text-paper transition-colors hover:bg-ink [&::-webkit-details-marker]:hidden";
+  "flex size-14 cursor-pointer list-none items-center justify-center border border-olive bg-olive text-paper transition-colors hover:border-ink hover:bg-ink [&::-webkit-details-marker]:hidden";
 
 /**
  * The floating WhatsApp button. With one number it opens the chat straight away.
