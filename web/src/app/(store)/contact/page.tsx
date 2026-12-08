@@ -5,7 +5,9 @@ import { pagesEn } from "@/i18n/pages.en";
 import { apiGet } from "@/lib/api";
 import { whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/icons";
+import { buttonClass } from "@/components/ui/Button";
 import { InfoPage } from "@/components/store/InfoPage";
+import { Panel } from "@/components/store/sections";
 
 const page = pagesEn.contact;
 const t = getMessages();
@@ -24,14 +26,14 @@ export default async function ContactPage() {
     <InfoPage
       page={page}
       aside={
-        <div className="flex flex-col gap-3">
+        <Panel className="flex flex-col gap-3">
           {numbers.map((n) => (
             <a
               key={n}
               href={whatsappLink(n, t.whatsapp.greeting)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-14 items-center justify-center gap-3 border border-olive bg-olive px-6 text-sm tracking-wide text-paper hover:bg-ink hover:border-ink"
+              className={buttonClass("primary", "lg", "gap-3")}
             >
               <WhatsAppIcon className="size-5" />
               {numbers.length > 1 ? `${t.whatsapp.button}: ${formatLebanesePhone(n)}` : t.whatsapp.button}
@@ -40,12 +42,12 @@ export default async function ContactPage() {
           {numbers.length === 0 && (
             <a
               href={`mailto:${settings.contactEmail}`}
-              className="inline-flex h-14 items-center justify-center gap-3 border border-olive bg-olive px-6 text-sm tracking-wide text-paper hover:bg-ink hover:border-ink"
+              className={buttonClass("primary", "lg", "gap-3")}
             >
               {t.contact.emailButton}
             </a>
           )}
-          <dl className="mt-4 flex flex-col gap-4 text-body">
+          <dl className="mt-3 flex flex-col gap-4 border-t border-line pt-6 text-body">
             {numbers.length > 0 && (
               <div>
                 <dt className="label text-muted">WhatsApp</dt>
@@ -75,7 +77,7 @@ export default async function ContactPage() {
               </div>
             )}
           </dl>
-        </div>
+        </Panel>
       }
     />
   );
