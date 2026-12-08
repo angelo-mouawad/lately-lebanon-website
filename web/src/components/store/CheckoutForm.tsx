@@ -141,7 +141,7 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
         )}
 
         <fieldset className="flex flex-col gap-5">
-          <legend className="label mb-5 w-full border-t border-ink pt-4">{t.checkout.contact}</legend>
+          <legend className="label mb-5 w-full border-t border-line pt-5">{t.checkout.contact}</legend>
           <Field label={t.checkout.name} error={errors["customer.name"]}>
             <Input autoComplete="name" value={customer.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
@@ -156,7 +156,7 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
         </fieldset>
 
         <fieldset className="flex flex-col gap-5">
-          <legend className="label mb-5 w-full border-t border-ink pt-4">{t.checkout.delivery}</legend>
+          <legend className="label mb-5 w-full border-t border-line pt-5">{t.checkout.delivery}</legend>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label={t.checkout.zone} error={errors["customer.zoneId"] ?? errors.zoneId}>
               <Select value={customer.zoneId ?? ""} onChange={(e) => set("zoneId", e.target.value ? Number(e.target.value) : null)}>
@@ -181,7 +181,7 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
         </fieldset>
 
         <fieldset>
-          <legend className="label mb-5 w-full border-t border-ink pt-4">{t.checkout.payment}</legend>
+          <legend className="label mb-5 w-full border-t border-line pt-5">{t.checkout.payment}</legend>
           <div className="flex flex-col gap-px border border-line bg-line">
             {methods.map((m) => (
               <label
