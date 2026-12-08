@@ -5,7 +5,7 @@ import { fmt, getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
 import { InstagramIcon } from "@/components/ui/icons";
 import { RichText } from "@/components/ui/RichText";
-import { Container, ProductGrid, SectionHeading } from "@/components/store/sections";
+import { Container, EmptyState, ProductGrid, Section, SectionHeading } from "@/components/store/sections";
 
 const t = getMessages();
 
@@ -28,45 +28,54 @@ export default async function BrandPage({ params }: { params: Params }) {
   const brand = await getBrand((await params).slug);
 
   return (
-    <>
-      <div className="relative aspect-[16/9] max-h-[70vh] w-full border-b border-ink bg-sand-deep sm:aspect-[21/9]">
-        {brand.cover && <Image src={brand.cover.lg} alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover" />}
-      </div>
-      <Container className="pt-10 lg:pt-14">
-        <header className="grid gap-8 lg:grid-cols-12">
-          <div className="flex items-start gap-5 lg:col-span-5">
+    <Container>
+      <header className="grid gap-8 pt-10 pb-14 lg:grid-cols-12 lg:gap-12 lg:pt-14 lg:pb-20">
+        <div className="relative aspect-3/2 overflow-hidden bg-sand-deep lg:order-2 lg:col-span-7 lg:aspect-auto lg:min-h-[480px]">
+          {brand.cover && (
+            <Image
+              src={brand.cover.lg}
+              alt=""
+              fill
+              priority
+              fetchPriority="high"
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className="object-cover"
+            />
+          )}
+        </div>
+        <div className="flex flex-col justify-center gap-6 lg:order-1 lg:col-span-5">
+          <div className="flex items-center gap-4">
             {brand.logo && (
-              <div className="relative size-20 shrink-0 border border-ink bg-paper">
-                <Image src={brand.logo.sm} alt={brand.logo.alt} fill sizes="80px" className="object-cover" />
+              <div className="relative size-16 shrink-0 border border-line bg-paper">
+                <Image src={brand.logo.sm} alt={brand.logo.alt} fill sizes="64px" className="object-cover" />
               </div>
             )}
-            <div className="flex flex-col gap-3">
-              <p className="label text-terracotta">{t.brands.kicker}</p>
-              <h1 className="font-serif text-5xl leading-none sm:text-6xl">{brand.name}</h1>
-              {brand.instagramUrl && (
-                <a
-                  href={brand.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="label link-underline inline-flex items-center gap-2 self-start py-1"
-                >
-                  <InstagramIcon className="size-4" /> {t.brands.instagram}
-                </a>
-              )}
-            </div>
+            <p className="label text-terracotta">{t.brands.kicker}</p>
           </div>
-          <RichText value={brand.story} className="text-lead text-ink-soft lg:col-span-6 lg:col-start-7" />
-        </header>
-
-        <section className="pt-16">
-          <SectionHeading title={fmt(t.brands.shopAll, { brand: brand.name })} />
-          {brand.products.length === 0 ? (
-            <p className="text-body text-muted">{t.brands.empty}</p>
-          ) : (
-            <ProductGrid products={brand.products} priorityCount={4} />
+          <h1 className="font-serif text-title text-balance">{brand.name}</h1>
+          <RichText value={brand.story} className="text-lead text-ink-soft" />
+          {brand.instagramUrl && (
+            <a
+              href={brand.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="label link-underline inline-flex items-center gap-2 self-start py-1"
+            >
+              <InstagramIcon className="size-4" /> {t.brands.instagram}
+            </a>
           )}
-        </section>
-      </Container>
-    </>
+        </div>
+      </header>
+
+      <Section aria-labelledby="brand-products">
+        <SectionHeading
+          id="brand-products"
+          title={fmt(t.brands.shopAll, { brand: brand.name })}
+          href={brand.products.length > 0 ? `/shop?brand=${brand.slug}` : undefined}
+          linkLabel={t.common.viewAll}
+        />
+        {brand.products.length === 0 ? <EmptyState title={brand.name} text={t.brands.empty} /> : <ProductGrid products={brand.products} priorityCount={4} />}
+      </Section>
+    </Container>
   );
 }
