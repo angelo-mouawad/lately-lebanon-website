@@ -47,7 +47,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     e.preventDefault();
     if (!term) return;
     onClose();
-    router.push(`/search?q=${encodeURIComponent(term)}`);
+    router.push(`/shop?q=${encodeURIComponent(term)}`);
   }
 
   if (!open || typeof document === "undefined") return null;

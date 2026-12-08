@@ -38,6 +38,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     title: found ? found.category.name : t.shop.title,
     description: t.shop.intro,
     alternates: { canonical: found ? `/shop?category=${found.category.slug}` : "/shop" },
+    // Search results are for visitors, not for search engines.
+    ...(params.q ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
