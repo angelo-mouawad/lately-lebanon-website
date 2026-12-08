@@ -44,7 +44,7 @@ const MANUAL_METHODS = [
 ] as const;
 
 function MethodIcon({ method }: { method: PaymentMethod | "BOB" | "OMT" }) {
-  if (method === "COD") return <WalletIcon className="size-7 shrink-0 text-forest" />;
+  if (method === "COD") return <WalletIcon className="size-7 shrink-0 text-olive" />;
   if (method === "CARD") return null;
   // eslint-disable-next-line @next/next/no-img-element -- tiny static logo
   return <img src={LOGOS[method].src} alt="" width={LOGOS[method].width} height={28} className="h-7 w-auto shrink-0 rounded-md" />;

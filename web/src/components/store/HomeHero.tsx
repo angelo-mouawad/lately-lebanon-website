@@ -99,7 +99,7 @@ export function HomeHero({ settings }: { settings: StoreSettings }) {
             key={key}
             className="flex items-start gap-3 xl:my-7 xl:gap-4 xl:border-l xl:border-line xl:px-7 xl:first:border-l-0"
           >
-            <Icon className="size-7 shrink-0 text-forest xl:size-9" />
+            <Icon className="size-7 shrink-0 text-olive xl:size-9" />
             <div>
               <p className="text-[15px] leading-snug font-medium">{t.home.perks[key].title}</p>
               <p className="mt-1 text-sm leading-snug text-muted">{t.home.perks[key].text}</p>

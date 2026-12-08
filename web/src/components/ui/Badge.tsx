@@ -9,7 +9,7 @@ const tones: Record<BadgeTone, string> = {
   olive: "border-olive text-olive bg-transparent",
   success: "border-success text-success bg-success-soft",
   danger: "border-danger text-danger bg-danger-soft",
-  warning: "border-[#9a7426] text-[#6e5214] bg-warning-soft",
+  warning: "border-warning text-warning bg-warning-soft",
   ink: "border-ink bg-ink text-paper",
 };
 

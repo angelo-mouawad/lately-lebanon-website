@@ -3,7 +3,7 @@
 /*
  * Lately Lebanon design tokens.
  * Warm sand paper, ink text, terracotta used sparingly, olive as a quiet second colour.
- * Sharp corners everywhere and hairline borders instead of shadows.
+ * Square corners everywhere and hairline borders instead of shadows. The rules are in DESIGN.md.
  */
 @theme {
   --color-sand: #f4efe6;
@@ -16,21 +16,32 @@
   --color-line-strong: #b9ad9a;
   --color-terracotta: #a8492a;
   --color-terracotta-dark: #8a3a20;
-  --color-olive: #5b6339;
-  --color-olive-soft: #e4e4d2;
-  --color-forest: #2f4a3a;
+  --color-olive: #4f5e38;
   --color-danger: #9f2d20;
   --color-danger-soft: #f6e1dc;
   --color-success: #4b6332;
   --color-success-soft: #e3e8d6;
+  --color-warning: #6e5214;
   --color-warning-soft: #f3e6c8;
 
   --font-serif: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
-  --text-display: clamp(2.75rem, 7vw, 6rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.02em;
+  /* Type scale. Each step has one job, see DESIGN.md. */
+  --text-title: clamp(2.5rem, 2.1rem + 1.6vw, 3.5rem);
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.015em;
+  --text-heading: clamp(1.75rem, 1.55rem + 0.8vw, 2.25rem);
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.01em;
+  --text-subheading: 1.5rem;
+  --text-subheading--line-height: 1.15;
+  --text-card: 1.125rem;
+  --text-card--line-height: 1.3;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.6;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.65;
 
   --ease-out-quick: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -71,10 +82,14 @@
 }
 
 @layer base {
+  /* Square corners. The only exceptions are listed in DESIGN.md (radio buttons). */
   *,
   *::before,
   *::after {
     border-radius: 0;
+  }
+  input[type="radio"] {
+    border-radius: 9999px;
   }
 
   html {

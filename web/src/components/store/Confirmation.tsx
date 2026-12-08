@@ -75,7 +75,7 @@ export function Confirmation() {
     <div className="grid gap-12 lg:grid-cols-12">
       <div className="flex flex-col items-start gap-6 lg:col-span-5">
         <p className="label text-terracotta">{t.confirmation.title}</p>
-        <h1 className="font-serif text-display">{t.confirmation.heading}</h1>
+        <h1 className="font-serif text-title">{t.confirmation.heading}</h1>
         {number && (
           <div className="border border-ink px-5 py-4">
             <p className="label text-muted">{t.confirmation.number}</p>
