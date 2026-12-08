@@ -54,7 +54,7 @@ export function ShopMenu({ categories, current }: { categories: PublicCategory[]
         <div className="absolute top-full left-0 z-50 pt-4">
           <ul className="w-64 border border-ink bg-paper py-2">
             <li onPointerEnter={() => setActiveId(null)} onFocus={() => setActiveId(null)}>
-              <Link href="/shop" onClick={close} className="block px-5 py-2.5 text-[15px] hover:bg-sand focus-visible:bg-sand">
+              <Link href="/shop" onClick={close} className="block px-5 py-2.5 text-body hover:bg-sand focus-visible:bg-sand">
                 {t.nav.allProducts}
               </Link>
             </li>
@@ -65,7 +65,7 @@ export function ShopMenu({ categories, current }: { categories: PublicCategory[]
                   <Link
                     href={shopLink(c.slug)}
                     onClick={close}
-                    className={cn("flex items-center justify-between gap-3 px-5 py-2.5 text-[15px]", active && "bg-sand text-terracotta")}
+                    className={cn("flex items-center justify-between gap-3 px-5 py-2.5 text-body", active && "bg-sand text-terracotta")}
                   >
                     {c.name}
                     {c.children.length > 0 && <ChevronDownIcon aria-hidden className="size-4 shrink-0 -rotate-90 rtl:rotate-90" />}
@@ -77,7 +77,7 @@ export function ShopMenu({ categories, current }: { categories: PublicCategory[]
                           <Link
                             href={shopLink(child.slug)}
                             onClick={close}
-                            className="block px-5 py-2.5 text-[15px] hover:bg-sand hover:text-terracotta focus-visible:bg-sand"
+                            className="block px-5 py-2.5 text-body hover:bg-sand hover:text-terracotta focus-visible:bg-sand"
                           >
                             {child.name}
                           </Link>

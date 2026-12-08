@@ -46,7 +46,7 @@ export function WhatsAppButton({ numbers }: { numbers: string[] }) {
                 href={whatsappLink(n, t.whatsapp.greeting)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 px-4 py-3 text-[15px] tabular-nums hover:bg-sand"
+                className="flex items-center gap-3 px-4 py-3 text-body tabular-nums hover:bg-sand"
               >
                 <WhatsAppIcon className="size-5 text-olive" />
                 {formatLebanesePhone(n)}

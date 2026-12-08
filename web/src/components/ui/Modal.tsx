@@ -95,7 +95,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div className="text-[15px] leading-relaxed text-ink-soft">{message}</div>
+      <div className="text-body text-ink-soft">{message}</div>
     </Modal>
   );
 }

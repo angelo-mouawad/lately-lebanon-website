@@ -65,7 +65,7 @@ export function Confirmation() {
     return (
       <div className="flex max-w-2xl flex-col items-start gap-6">
         <h1 className="font-serif text-5xl leading-none">{t.errors.generic}</h1>
-        <p className="text-[17px] text-ink-soft">{t.confirmation.paymentFailed}</p>
+        <p className="text-lead text-ink-soft">{t.confirmation.paymentFailed}</p>
         <ButtonLink href="/checkout">{t.cart.checkout}</ButtonLink>
       </div>
     );
@@ -82,8 +82,8 @@ export function Confirmation() {
             <p className="font-serif text-3xl tabular-nums">{number}</p>
           </div>
         )}
-        <p className="max-w-md text-[17px] leading-relaxed text-ink-soft">{pending ? t.confirmation.paymentPending : t.confirmation.text}</p>
-        {known?.hasEmail && !pending && <p className="text-[15px] text-ink-soft">{t.confirmation.emailSent}</p>}
+        <p className="max-w-md text-lead text-ink-soft">{pending ? t.confirmation.paymentPending : t.confirmation.text}</p>
+        {known?.hasEmail && !pending && <p className="text-body text-ink-soft">{t.confirmation.emailSent}</p>}
         <div className="flex flex-wrap gap-3">
           <ButtonLink href={`/track?number=${encodeURIComponent(number)}`} variant="secondary">
             {t.confirmation.track}

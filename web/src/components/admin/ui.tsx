@@ -22,7 +22,7 @@ export function PageHeader({
       <div className="flex flex-col gap-2">
         {back}
         <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{title}</h1>
-        {description && <p className="max-w-2xl text-[15px] text-muted">{description}</p>}
+        {description && <p className="max-w-2xl text-body text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

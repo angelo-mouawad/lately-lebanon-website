@@ -20,7 +20,7 @@ function SubRow({ label, value }: { label: string; value: string }) {
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={strong ? "flex items-baseline justify-between border-t border-ink pt-4 text-lg" : "flex items-baseline justify-between text-[15px]"}>
+    <div className={strong ? "flex items-baseline justify-between border-t border-ink pt-4 text-lg" : "flex items-baseline justify-between text-body"}>
       <dt className={strong ? "font-medium" : "text-ink-soft"}>{label}</dt>
       <dd className="tabular-nums">{value}</dd>
     </div>

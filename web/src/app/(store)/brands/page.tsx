@@ -21,7 +21,7 @@ export default async function BrandsPage() {
     <Container className="pt-10 pb-20 lg:pt-14">
       <header className="mb-10 grid gap-4 border-b border-ink pb-8 lg:grid-cols-12 lg:items-end">
         <h1 className="font-serif text-5xl leading-none sm:text-6xl lg:col-span-6">{t.brands.title}</h1>
-        <p className="max-w-xl text-[17px] leading-relaxed text-ink-soft lg:col-span-5 lg:col-start-8">{t.brands.intro}</p>
+        <p className="max-w-xl text-lead text-ink-soft lg:col-span-5 lg:col-start-8">{t.brands.intro}</p>
       </header>
       <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {brands.map((b) => (
@@ -48,7 +48,7 @@ export default async function BrandsPage() {
                   <span className="link-underline">{b.name}</span>
                 </h2>
               </div>
-              <p className="line-clamp-3 text-[15px] leading-relaxed text-ink-soft">{plainText(b.story)}</p>
+              <p className="line-clamp-3 text-body text-ink-soft">{plainText(b.story)}</p>
               <p className="label mt-auto border-t border-line pt-3 text-muted">
                 {b.productCount === 1 ? t.brands.productsOne : fmt(t.brands.products, { count: b.productCount })}
               </p>

@@ -68,7 +68,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     aria-current={isActive(pathname, item.href) ? "page" : undefined}
                     className={cn(
-                      "block border-l-2 px-3 py-2 text-[15px] transition-colors",
+                      "block border-l-2 px-3 py-2 text-body transition-colors",
                       isActive(pathname, item.href)
                         ? "border-terracotta bg-paper font-medium text-ink"
                         : "border-transparent text-ink-soft hover:bg-paper hover:text-ink",

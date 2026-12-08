@@ -16,7 +16,7 @@ export function InfoPage({ page, aside, children }: { page: InfoPageContent; asi
           {page.sections.map((s, i) => (
             <section key={i} className="border-t border-line py-7">
               {s.heading && <h2 className="mb-3 text-lg font-medium">{s.heading}</h2>}
-              <div className="prose-ll text-[15px] leading-relaxed text-ink-soft">
+              <div className="prose-ll text-body text-ink-soft">
                 {s.paragraphs.map((p, j) => (
                   <p key={j}>{p}</p>
                 ))}

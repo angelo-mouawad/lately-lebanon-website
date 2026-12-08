@@ -56,7 +56,7 @@ function ChoicesInput({ values, onChange, label }: { values: string[]; onChange:
           onKeyDown={onKey}
           onBlur={commit}
           placeholder={values.length ? "Add another" : "For example S, M, L"}
-          className="h-8 min-w-32 flex-1 bg-transparent px-1.5 text-[15px] focus:outline-none"
+          className="h-8 min-w-32 flex-1 bg-transparent px-1.5 text-body focus:outline-none"
         />
       </div>
       <p className="text-xs text-muted">Press Enter after each one.</p>

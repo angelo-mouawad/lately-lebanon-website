@@ -105,7 +105,7 @@ export default async function HomePage() {
             <h2 className="font-serif text-4xl leading-tight sm:text-5xl">{t.home.aboutTitle}</h2>
             <div className="max-w-md border-l-2 border-terracotta pl-5">
               <p className="label mb-2 text-terracotta">{t.home.aboutLabel}</p>
-              <p className="text-[17px] leading-relaxed text-ink-soft">{t.home.aboutText}</p>
+              <p className="text-lead text-ink-soft">{t.home.aboutText}</p>
             </div>
           </div>
           <ol className="lg:col-span-6 lg:col-start-7">
@@ -114,7 +114,7 @@ export default async function HomePage() {
                 <span className="font-serif text-3xl text-terracotta tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <h3 className="mb-2 text-lg font-medium">{step.title}</h3>
-                  <p className="text-[15px] leading-relaxed text-ink-soft">{step.text}</p>
+                  <p className="text-body text-ink-soft">{step.text}</p>
                 </div>
               </li>
             ))}

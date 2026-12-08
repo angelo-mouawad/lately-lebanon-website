@@ -20,7 +20,7 @@ export function OrderStatusView({ order }: { order: TrackedOrder }) {
       <div className="flex flex-col gap-2">
         <p className="label text-muted">{fmt(t.track.placed, { date: dateFormat.format(new Date(order.createdAt)) })}</p>
         <p className="font-serif text-3xl">{t.track.status[order.status]}</p>
-        <p className="text-[15px] text-ink-soft">{t.track.statusHelp[order.status]}</p>
+        <p className="text-body text-ink-soft">{t.track.statusHelp[order.status]}</p>
       </div>
 
       {!stopped && (
@@ -42,7 +42,7 @@ export function OrderStatusView({ order }: { order: TrackedOrder }) {
         <h2 className="label mb-3">{t.track.items}</h2>
         <ul className="divide-y divide-line border-y border-line">
           {order.items.map((item, i) => (
-            <li key={i} className="flex justify-between gap-4 py-3 text-[15px]">
+            <li key={i} className="flex justify-between gap-4 py-3 text-body">
               <span>
                 {item.quantity} x {item.productName}
                 {item.variantLabel && <span className="text-muted">, {item.variantLabel}</span>}
@@ -51,7 +51,7 @@ export function OrderStatusView({ order }: { order: TrackedOrder }) {
             </li>
           ))}
         </ul>
-        <dl className="mt-4 flex flex-col gap-2 text-[15px]">
+        <dl className="mt-4 flex flex-col gap-2 text-body">
           {order.discountCents > 0 && (
             <div className="flex justify-between">
               <dt className="text-ink-soft">{t.cart.discount}</dt>

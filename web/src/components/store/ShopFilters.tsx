@@ -60,7 +60,7 @@ function FilterPanel({ categories, brands, onDone }: { categories: PublicCategor
         }}
         aria-pressed={category === slug}
         className={cn(
-          "flex w-full items-baseline justify-between py-1.5 text-left text-[15px] hover:text-terracotta",
+          "flex w-full items-baseline justify-between py-1.5 text-left text-body hover:text-terracotta",
           indent && "pl-4",
           category === slug && "font-medium text-terracotta",
         )}

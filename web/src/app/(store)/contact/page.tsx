@@ -45,7 +45,7 @@ export default async function ContactPage() {
               {t.contact.emailButton}
             </a>
           )}
-          <dl className="mt-4 flex flex-col gap-4 text-[15px]">
+          <dl className="mt-4 flex flex-col gap-4 text-body">
             {numbers.length > 0 && (
               <div>
                 <dt className="label text-muted">WhatsApp</dt>

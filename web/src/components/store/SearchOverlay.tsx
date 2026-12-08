@@ -94,7 +94,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               ))}
             </div>
           )}
-          {empty && <p className="text-[15px]">{fmt(t.search.noResults, { q: term })}</p>}
+          {empty && <p className="text-body">{fmt(t.search.noResults, { q: term })}</p>}
           {results && !empty && (
             <div className="flex flex-col gap-8">
               {results.brands.length > 0 && (

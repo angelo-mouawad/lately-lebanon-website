@@ -60,7 +60,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <Container className="pt-10 lg:pt-14">
       <header className="mb-8 max-w-2xl">
         <h1 className="font-serif text-5xl leading-none sm:text-6xl">{category?.name ?? t.shop.title}</h1>
-        <p className="mt-4 text-[15px] text-ink-soft">{t.shop.intro}</p>
+        <p className="mt-4 text-body text-ink-soft">{t.shop.intro}</p>
       </header>
       <Suspense>
         <ShopToolbar categories={categories} brands={brands} total={result.total} />
@@ -73,7 +73,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {result.items.length === 0 ? (
             <div className="border border-dashed border-line-strong p-10">
               <p className="font-serif text-2xl">{t.shop.empty}</p>
-              <p className="mt-2 text-[15px] text-muted">{t.shop.emptyHint}</p>
+              <p className="mt-2 text-body text-muted">{t.shop.emptyHint}</p>
             </div>
           ) : (
             <ProductGrid products={result.items} priorityCount={2} columns={3} />

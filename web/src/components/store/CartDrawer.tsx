@@ -48,7 +48,7 @@ export function CartDrawer() {
       {lines.length === 0 ? (
         <div className="flex flex-col items-start gap-4 p-5">
           <p className="font-serif text-2xl">{t.cart.empty}</p>
-          <p className="text-[15px] text-muted">{t.cart.emptyHint}</p>
+          <p className="text-body text-muted">{t.cart.emptyHint}</p>
           <ButtonLink href="/shop" variant="secondary" onClick={close}>
             {t.cart.continue}
           </ButtonLink>

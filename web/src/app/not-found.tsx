@@ -9,7 +9,7 @@ export default function NotFound() {
     <main id="main" className="mx-auto flex min-h-[70dvh] max-w-[1440px] flex-col justify-center gap-6 px-4 py-20 sm:px-6 lg:px-10">
       <p className="label text-terracotta">404</p>
       <h1 className="max-w-3xl font-serif text-title">{t.errors.notFoundTitle}</h1>
-      <p className="max-w-md text-[17px] text-ink-soft">{t.errors.notFoundText}</p>
+      <p className="max-w-md text-lead text-ink-soft">{t.errors.notFoundText}</p>
       <div className="flex flex-wrap gap-3">
         <Link href="/shop" className={buttonClass("primary", "lg")}>
           {t.nav.shop}

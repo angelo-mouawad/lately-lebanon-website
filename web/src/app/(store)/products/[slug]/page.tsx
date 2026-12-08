@@ -96,10 +96,10 @@ export default async function ProductPage({ params }: { params: Params }) {
             <section className="border-t border-ink pt-5">
               <h2 className="label mb-3">{t.product.description}</h2>
               {product.description && (
-                <RichText value={product.description} className="text-[15px] leading-relaxed text-ink-soft" />
+                <RichText value={product.description} className="text-body text-ink-soft" />
               )}
               {product.weightGrams != null && (
-                <dl className="mt-4 flex gap-2 text-[15px]">
+                <dl className="mt-4 flex gap-2 text-body">
                   <dt className="text-muted">{t.product.weight}:</dt>
                   <dd className="tabular-nums">{formatWeight(product.weightGrams)}</dd>
                 </dl>

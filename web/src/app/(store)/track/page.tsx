@@ -18,7 +18,7 @@ export default function TrackPage() {
       <div className="grid gap-12 lg:grid-cols-12">
         <header className="flex flex-col gap-4 lg:col-span-4">
           <h1 className="font-serif text-5xl leading-none sm:text-6xl">{t.track.title}</h1>
-          <p className="text-[15px] text-ink-soft">{t.track.intro}</p>
+          <p className="text-body text-ink-soft">{t.track.intro}</p>
         </header>
         <div className="lg:col-span-7 lg:col-start-6">
           <Suspense>

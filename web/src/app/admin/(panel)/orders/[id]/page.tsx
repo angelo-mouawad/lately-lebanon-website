@@ -253,7 +253,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
 
         <aside className="flex flex-col gap-6">
           <Section title="Customer">
-            <div className="flex flex-col gap-1 text-[15px]">
+            <div className="flex flex-col gap-1 text-body">
               <p className="font-medium">{order.customerName}</p>
               <a href={`tel:${order.phone}`} className="tabular-nums underline underline-offset-2">
                 {formatLebanesePhone(order.phone)}
@@ -274,7 +274,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
             </a>
           </Section>
           <Section title="Delivery">
-            <p className="text-[15px] leading-relaxed whitespace-pre-line">
+            <p className="text-body whitespace-pre-line">
               {order.address}
               {"\n"}
               {order.city}, {order.region}
@@ -282,7 +282,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
             {order.notes && <p className="border-l-2 border-terracotta pl-3 text-sm">{order.notes}</p>}
           </Section>
           <Section title="Payment">
-            <p className="text-[15px]">{PAYMENT_METHOD_LABELS[order.paymentMethod]}</p>
+            <p className="text-body">{PAYMENT_METHOD_LABELS[order.paymentMethod]}</p>
             {order.paidAt && <p className="text-sm text-muted">Paid {formatDateTime(order.paidAt)}</p>}
             {order.payments
               .filter((p) => p.reference)
@@ -312,7 +312,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
         }
       >
         <div className="flex flex-col gap-4">
-          <p className="text-[15px] text-ink-soft">
+          <p className="text-body text-ink-soft">
             {pending === "CANCELLED"
               ? "The items go back into stock and the order won't count in brand balances. This can't be undone."
               : "The order won't count in brand balances. Stock isn't changed: update it by hand if the items can be sold again."}

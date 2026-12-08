@@ -55,13 +55,13 @@ export default async function BrandPage({ params }: { params: Params }) {
               )}
             </div>
           </div>
-          <RichText value={brand.story} className="text-[17px] leading-relaxed text-ink-soft lg:col-span-6 lg:col-start-7" />
+          <RichText value={brand.story} className="text-lead text-ink-soft lg:col-span-6 lg:col-start-7" />
         </header>
 
         <section className="pt-16">
           <SectionHeading title={fmt(t.brands.shopAll, { brand: brand.name })} />
           {brand.products.length === 0 ? (
-            <p className="text-[15px] text-muted">{t.brands.empty}</p>
+            <p className="text-body text-muted">{t.brands.empty}</p>
           ) : (
             <ProductGrid products={brand.products} priorityCount={4} />
           )}

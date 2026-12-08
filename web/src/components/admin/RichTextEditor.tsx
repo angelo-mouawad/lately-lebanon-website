@@ -125,7 +125,7 @@ export function RichTextEditor({ value, onChange, label }: { value: string; onCh
             // Keeps the chosen words selected while the button is pressed.
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => run(b.command)}
-            className={cn("size-9 text-[15px]", b.className, active[b.command] ? "bg-ink text-paper" : "hover:bg-sand")}
+            className={cn("size-9 text-body", b.className, active[b.command] ? "bg-ink text-paper" : "hover:bg-sand")}
           >
             {b.letter}
           </button>
@@ -154,7 +154,7 @@ export function RichTextEditor({ value, onChange, label }: { value: string; onCh
           document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
         }}
         onDrop={(e) => e.preventDefault()}
-        className="max-h-96 min-h-36 overflow-y-auto px-3 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-wrap focus:outline-none"
+        className="max-h-96 min-h-36 overflow-y-auto px-3 py-2.5 text-body break-words whitespace-pre-wrap focus:outline-none"
       />
     </div>
   );

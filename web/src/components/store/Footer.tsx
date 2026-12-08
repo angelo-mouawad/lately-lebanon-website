@@ -47,7 +47,7 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
             loading="lazy"
             className="h-auto w-64 max-w-full"
           />
-          <p className="text-[15px] leading-relaxed text-ink-soft">{t.footer.about}</p>
+          <p className="text-body text-ink-soft">{t.footer.about}</p>
           <div className="flex flex-col gap-1 text-sm">
             {whatsappNumbers(settings).length > 0 && (
               <p>
@@ -78,7 +78,7 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
             <ul className="flex flex-col gap-2.5">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="link-underline text-[15px]">
+                  <Link href={l.href} className="link-underline text-body">
                     {l.label}
                   </Link>
                 </li>

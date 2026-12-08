@@ -103,7 +103,7 @@ export function Header({ categories, storeName }: { categories: PublicCategory[]
           <p className="label px-5 pt-8 pb-3 text-muted">{t.shop.category}</p>
           {categories.map((c) => (
             <Fragment key={c.id}>
-              <Link href={`/shop?category=${c.slug}`} onClick={() => setMenuOpen(false)} className="px-5 py-2.5 text-[15px]">
+              <Link href={`/shop?category=${c.slug}`} onClick={() => setMenuOpen(false)} className="px-5 py-2.5 text-body">
                 {c.name}
               </Link>
               {c.children.map((child) => (

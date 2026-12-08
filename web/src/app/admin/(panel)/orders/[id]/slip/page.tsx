@@ -41,7 +41,7 @@ export default function PackingSlipPage({ params }: { params: Promise<{ id: stri
           </div>
         </header>
 
-        <section className="grid grid-cols-2 gap-6 border-b border-ink py-5 text-[15px]">
+        <section className="grid grid-cols-2 gap-6 border-b border-ink py-5 text-body">
           <div>
             <p className="label mb-1">Deliver to</p>
             <p className="font-medium">{order.customerName}</p>
@@ -66,7 +66,7 @@ export default function PackingSlipPage({ params }: { params: Promise<{ id: stri
         </section>
 
         {order.notes && (
-          <section className="border-b border-ink py-4 text-[15px]">
+          <section className="border-b border-ink py-4 text-body">
             <p className="label mb-1">Customer note</p>
             <p>{order.notes}</p>
           </section>
@@ -76,7 +76,7 @@ export default function PackingSlipPage({ params }: { params: Promise<{ id: stri
           {[...byBrand].map(([brand, items]) => (
             <div key={brand} className="mb-5 last:mb-0">
               <p className="label mb-2">From {brand}</p>
-              <table className="w-full text-[15px]">
+              <table className="w-full text-body">
                 <tbody>
                   {items.map((item) => (
                     <tr key={item.id} className="border-b border-line">

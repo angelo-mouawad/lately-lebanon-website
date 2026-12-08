@@ -45,7 +45,7 @@ export function HomeHero({ settings }: { settings: StoreSettings }) {
           <div className="flex animate-rise flex-col justify-center gap-5 p-6 sm:p-10 lg:order-1 lg:py-12 lg:pr-2 lg:pl-10 xl:pl-12">
             <p className="text-xs font-medium tracking-[0.12em] text-ink-soft uppercase">{t.home.kicker}</p>
             <h1 className="font-serif text-4xl leading-[1.05] text-balance sm:text-5xl lg:text-[2.75rem] xl:text-[3.25rem]">{settings.heroHeading}</h1>
-            {settings.heroText && <p className="max-w-md text-[17px] leading-relaxed text-ink-soft">{settings.heroText}</p>}
+            {settings.heroText && <p className="max-w-md text-lead text-ink-soft">{settings.heroText}</p>}
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
               <Link href="/shop" className={`${button} border-ink bg-ink text-paper hover:bg-ink-soft`}>
                 {t.home.shopNow}
@@ -101,7 +101,7 @@ export function HomeHero({ settings }: { settings: StoreSettings }) {
           >
             <Icon className="size-7 shrink-0 text-olive xl:size-9" />
             <div>
-              <p className="text-[15px] leading-snug font-medium">{t.home.perks[key].title}</p>
+              <p className="text-body leading-snug font-medium">{t.home.perks[key].title}</p>
               <p className="mt-1 text-sm leading-snug text-muted">{t.home.perks[key].text}</p>
             </div>
           </li>

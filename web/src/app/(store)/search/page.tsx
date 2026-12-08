@@ -36,7 +36,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {result && result.items.length === 0 && (
         <div className="flex flex-col items-start gap-4 border border-dashed border-line-strong p-10">
           <p className="font-serif text-2xl">{fmt(t.search.noResults, { q })}</p>
-          <p className="text-[15px] text-muted">{t.search.noResultsHint}</p>
+          <p className="text-body text-muted">{t.search.noResultsHint}</p>
           <ButtonLink href="/shop" variant="secondary">
             {t.nav.allProducts}
           </ButtonLink>
