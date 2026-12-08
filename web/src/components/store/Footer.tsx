@@ -35,7 +35,7 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
   ];
 
   return (
-    <footer className="mt-24 border-t border-ink bg-sand">
+    <footer className="mt-20 border-t border-ink bg-sand lg:mt-24">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-10">
         <div className="flex max-w-sm flex-col gap-5">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, no resizing needed */}
