@@ -19,7 +19,7 @@ import { clearCart, lastOrderStore, promoStore, usePromo } from "@/lib/shop-stor
 import { zodFields } from "@/lib/zod-fields";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "./sections";
-import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { Field, Input, radioClass, Select, Textarea } from "@/components/ui/Field";
 import { WalletIcon } from "@/components/ui/icons";
 import { CartLines } from "./CartLines";
 import { PromoField, Totals } from "./OrderSummary";
@@ -194,7 +194,7 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
                   value={m.method}
                   checked={method === m.method}
                   onChange={() => setMethod(m.method)}
-                  className="mt-0.5 size-5 shrink-0 cursor-pointer border border-line-strong bg-paper checked:border-[6px] checked:border-ink"
+                  className={cn(radioClass, "mt-0.5")}
                 />
                 <span className="flex flex-1 flex-col">
                   <span className="font-medium">{m.label}</span>
@@ -210,7 +210,7 @@ export function CheckoutForm({ zones, methods }: { zones: DeliveryZoneOption[]; 
                   name="payment"
                   disabled
                   aria-label={`${m.label}: ${t.checkout.manualUnavailable}`}
-                  className="mt-0.5 size-5 shrink-0 cursor-not-allowed border border-line-strong bg-sand"
+                  className={cn(radioClass, "mt-0.5")}
                 />
                 <span className="flex flex-1 flex-col">
                   <span className="font-medium line-through">{m.label}</span>
