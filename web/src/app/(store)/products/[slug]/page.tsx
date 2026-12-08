@@ -9,7 +9,7 @@ import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductPurchase } from "@/components/store/ProductPurchase";
 import { RecentlyViewed } from "@/components/store/RecentlyViewed";
 import { RichText } from "@/components/ui/RichText";
-import { Container, ProductGrid, SectionHeading } from "@/components/store/sections";
+import { Container, ProductGrid, SectionHeading, Panel } from "@/components/store/sections";
 
 const t = getMessages();
 
@@ -87,13 +87,13 @@ export default async function ProductPage({ params }: { params: Params }) {
             <Link href={`/brands/${product.brand.slug}`} className="label link-underline self-start text-terracotta">
               {product.brand.name}
             </Link>
-            <h1 className="font-serif text-4xl leading-[1.05] sm:text-5xl">{product.name}</h1>
+            <h1 className="font-serif text-title text-balance">{product.name}</h1>
           </div>
 
           <ProductPurchase product={product} card={card} freeDeliveryThresholdCents={settings.freeDeliveryThresholdCents} />
 
           {(product.description || product.weightGrams != null) && (
-            <section className="border-t border-ink pt-5">
+            <section className="border-t border-line pt-6">
               <h2 className="label mb-3">{t.product.description}</h2>
               {product.description && (
                 <RichText value={product.description} className="text-body text-ink-soft" />
@@ -107,7 +107,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </section>
           )}
 
-          <section className="flex gap-4 border border-line bg-paper p-5">
+          <Panel as="section" className="flex gap-4">
             {product.brand.logo && (
               <div className="relative size-16 shrink-0 border border-line">
                 <Image src={product.brand.logo.sm} alt="" fill sizes="64px" className="object-cover" />
@@ -115,18 +115,18 @@ export default async function ProductPage({ params }: { params: Params }) {
             )}
             <div className="flex flex-col gap-2">
               <p className="label text-muted">{t.product.madeBy}</p>
-              <p className="font-serif text-xl">{product.brand.name}</p>
+              <p className="font-serif text-card">{product.brand.name}</p>
               <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{plainText(product.brand.story)}</p>
               <Link href={`/brands/${product.brand.slug}`} className="label link-underline self-start py-1">
                 {fmt(t.product.visitBrand, { brand: product.brand.name })}
               </Link>
             </div>
-          </section>
+          </Panel>
         </div>
       </div>
 
       {product.related.length > 0 && (
-        <section className="pt-24">
+        <section className="pt-20 lg:pt-24">
           <SectionHeading title={t.product.related} />
           <ProductGrid products={product.related} />
         </section>
