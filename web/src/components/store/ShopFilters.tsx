@@ -371,7 +371,7 @@ export function ShopBrowser({
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-12">
         <aside className="hidden lg:block" aria-label={t.shop.filters}>
-          <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto pb-6">
+          <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <FilterPanel categories={categories} brands={brands} facets={facets} />
           </div>
         </aside>
