@@ -192,7 +192,7 @@ function FilterPanel({ categories, brands, facets }: { categories: PublicCategor
   }
 
   // Live counts when available, otherwise the store-wide totals.
-  const countOf = (c: PublicCategory) => (facets ? (facets.categories[c.slug] ?? 0) : c.productCount);
+  const countOf = (c: PublicCategory) => (facets?.categories ? (facets.categories[c.slug] ?? 0) : c.productCount);
   // Empty categories only add noise, unless one is the current filter.
   const shown = (c: PublicCategory) => countOf(c) > 0 || c.slug === category;
 
@@ -233,7 +233,7 @@ function FilterPanel({ categories, brands, facets }: { categories: PublicCategor
         <FilterGroup title={t.shop.brand}>
           <div className="flex flex-col gap-3">
             {brands.map((b) => {
-              const count = facets?.brands[b.slug] ?? (facets ? 0 : undefined);
+              const count = facets?.brands ? (facets.brands[b.slug] ?? 0) : undefined;
               const checked = selectedBrands.includes(b.slug);
               return (
                 <Checkbox
