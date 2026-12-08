@@ -5,15 +5,6 @@ type IconProps = SVGProps<SVGSVGElement>;
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "square" as const };
 
-/** A banknote, for cash on delivery. */
-export const CashIcon = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" aria-hidden {...p}>
-    <rect x="2.5" y="6" width="19" height="12" {...stroke} />
-    <circle cx="12" cy="12" r="2.6" {...stroke} />
-    <path d="M5.5 9v0M18.5 15v0" {...stroke} strokeWidth={2} strokeLinecap="round" />
-  </svg>
-);
-
 export const CloseIcon = (p: IconProps) => (
   <svg viewBox="0 0 24 24" aria-hidden {...p}>
     <path d="M5 5l14 14M19 5L5 19" {...stroke} />
