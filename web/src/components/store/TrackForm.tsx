@@ -44,7 +44,7 @@ export function TrackForm() {
 
   return (
     <div className="flex flex-col gap-12">
-      <form onSubmit={submit} noValidate className="flex flex-col gap-5 border-t border-ink pt-6">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         {error && (
           <div role="alert" className="border border-danger bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
