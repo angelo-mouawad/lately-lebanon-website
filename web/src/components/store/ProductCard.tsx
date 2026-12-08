@@ -64,7 +64,7 @@ export function ProductCard({
       </div>
       <div className="flex flex-col gap-1 pt-3">
         <span className="label text-muted">{product.brand.name}</span>
-        <span className="font-serif text-lg leading-snug text-ink">
+        <span className="font-serif text-card text-ink">
           <span className={cn(!preview && "link-underline")}>{product.name}</span>
         </span>
         <Price
