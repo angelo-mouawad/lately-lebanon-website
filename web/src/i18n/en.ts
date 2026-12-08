@@ -38,7 +38,15 @@ export const en = {
     lowStock: "Only {count} left",
   },
   home: {
-    kicker: "Discover local. Shop Lebanese.",
+    kicker: "Discover local • Shop Lebanese",
+    perksLabel: "Why shop with us",
+    perks: {
+      delivery: { title: "Delivery Across Lebanon", text: "Fast & reliable local shipping" },
+      payment: { title: "Flexible Payment", text: "COD, Whish, OMT & BoB" },
+      gift: { title: "Gift Wrapping Available", text: "Thoughtful packaging on request" },
+      exchange: { title: "3-Day Exchange", text: "Easy help if items have issues" },
+      support: { title: "Direct Support", text: "Quick assistance via WhatsApp" },
+    },
     shopNow: "Start shopping",
     meetBrands: "Explore the brands",
     featuredBrands: "Featured brands",
