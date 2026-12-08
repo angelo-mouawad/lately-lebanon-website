@@ -150,5 +150,3 @@ No hex values in components. `olive` replaces the old `forest` and `olive-soft`.
   divider.
 - Order totals (bag, checkout, tracked order) sit under a `line-strong` hairline so the total reads as the end of the
   list.
-- On the About page the first paragraph of each numbered group is set in serif `text-card` as a lead-in. The copy
-  itself is unchanged.
