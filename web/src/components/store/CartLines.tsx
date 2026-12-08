@@ -86,7 +86,7 @@ export function CartLines({
               <div className="flex justify-between gap-3">
                 <div className="min-w-0">
                   <p className="label text-muted">{line.brandName}</p>
-                  <Link href={`/products/${line.productSlug}`} onClick={onNavigate} className="font-serif text-lg leading-snug hover:underline">
+                  <Link href={`/products/${line.productSlug}`} onClick={onNavigate} className="font-serif text-card hover:underline">
                     {line.productName}
                   </Link>
                   {line.variantLabel && <p className="text-sm text-muted">{line.variantLabel}</p>}
