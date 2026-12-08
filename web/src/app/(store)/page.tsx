@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { plainText, type HomeData, type StoreSettings } from "@latelylebanon/shared";
-import { fmt, getMessages } from "@/i18n";
+import type { HomeData, StoreSettings } from "@latelylebanon/shared";
+import { getMessages } from "@/i18n";
 import { apiGet } from "@/lib/api";
-import { ArrowRightIcon } from "@/components/ui/icons";
 import { HomeHero } from "@/components/store/HomeHero";
-import { Container, ProductGrid, SectionHeading } from "@/components/store/sections";
+import { BrandCard, Container, ProductGrid, SectionHeading } from "@/components/store/sections";
 
 const t = getMessages();
 
@@ -21,38 +20,17 @@ export default async function HomePage() {
 
       {/* Featured brands */}
       {home.featuredBrands.length > 0 && (
-        <Container className="pb-20">
+        <Container className="pb-20 lg:pb-24">
           <SectionHeading
             title={t.home.featuredBrands}
             intro={t.home.featuredBrandsIntro}
             href="/brands"
             linkLabel={t.common.viewAll}
           />
-          <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {home.featuredBrands.map((b) => (
-              <li key={b.id} className="bg-sand">
-                <Link href={`/brands/${b.slug}`} className="group flex h-full flex-col">
-                  <div className="relative aspect-[4/3] overflow-hidden bg-sand-deep">
-                    {b.cover && (
-                      <Image
-                        src={b.cover.lg}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 p-5">
-                    <p className="font-serif text-2xl leading-tight">
-                      <span className="link-underline">{b.name}</span>
-                    </p>
-                    <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{plainText(b.story)}</p>
-                    <p className="label mt-auto pt-3 text-muted">
-                      {b.productCount === 1 ? t.brands.productsOne : fmt(t.brands.products, { count: b.productCount })}
-                    </p>
-                  </div>
-                </Link>
+              <li key={b.id} className="min-w-0">
+                <BrandCard brand={b} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
               </li>
             ))}
           </ul>
@@ -61,7 +39,7 @@ export default async function HomePage() {
 
       {/* Picked this month */}
       {home.featuredProducts.length > 0 && (
-        <Container className="pb-20">
+        <Container className="pb-20 lg:pb-24">
           <SectionHeading title={t.home.featured} href="/shop" linkLabel={t.common.viewAll} />
           {/* Full rows only: 4 or 8 picks, so the grid never ends with a gap. */}
           <ProductGrid products={home.featuredProducts.slice(0, home.featuredProducts.length >= 8 ? 8 : 4)} />
@@ -70,7 +48,7 @@ export default async function HomePage() {
 
       {/* Categories */}
       {home.categories.length > 0 && (
-        <Container className="pb-20">
+        <Container className="pb-20 lg:pb-24">
           <SectionHeading title={t.home.shopByCategory} />
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
             {home.categories.map((c) => (
@@ -87,8 +65,8 @@ export default async function HomePage() {
                       />
                     )}
                   </div>
-                  <div className="flex items-baseline justify-between gap-2 border-b border-ink py-3">
-                    <span className="font-serif text-xl">{c.name}</span>
+                  <div className="flex items-baseline justify-between gap-2 border-b border-line py-3">
+                    <span className="font-serif text-card">{c.name}</span>
                     <span className="text-sm text-muted tabular-nums">{c.productCount}</span>
                   </div>
                 </Link>
@@ -99,11 +77,11 @@ export default async function HomePage() {
       )}
 
       {/* What is Lately Lebanon */}
-      <section className="mb-20 border-y border-ink bg-paper">
+      <section className="mb-20 bg-paper lg:mb-24">
         <Container className="grid gap-12 py-16 lg:grid-cols-12 lg:py-24">
           <div className="flex flex-col gap-6 lg:col-span-5">
-            <h2 className="font-serif text-4xl leading-tight sm:text-5xl">{t.home.aboutTitle}</h2>
-            <div className="max-w-md border-l-2 border-terracotta pl-5">
+            <h2 className="font-serif text-heading text-balance">{t.home.aboutTitle}</h2>
+            <div className="max-w-md">
               <p className="label mb-2 text-terracotta">{t.home.aboutLabel}</p>
               <p className="text-lead text-ink-soft">{t.home.aboutText}</p>
             </div>
@@ -111,9 +89,9 @@ export default async function HomePage() {
           <ol className="lg:col-span-6 lg:col-start-7">
             {t.home.questions.map((step, i) => (
               <li key={step.title} className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-line py-6 last:border-b">
-                <span className="font-serif text-3xl text-terracotta tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-serif text-heading text-terracotta tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <div>
-                  <h3 className="mb-2 text-lg font-medium">{step.title}</h3>
+                  <h3 className="mb-2 font-serif text-card">{step.title}</h3>
                   <p className="text-body text-ink-soft">{step.text}</p>
                 </div>
               </li>
@@ -124,7 +102,7 @@ export default async function HomePage() {
 
       {/* New arrivals */}
       {home.newArrivals.length > 0 && (
-        <Container className="pb-20">
+        <Container className="pb-20 lg:pb-24">
           <SectionHeading title={t.home.newArrivals} href="/shop?sort=newest" linkLabel={t.common.viewAll} />
           <ProductGrid products={home.newArrivals} />
         </Container>
@@ -133,14 +111,7 @@ export default async function HomePage() {
       {/* Instagram style grid */}
       {home.gallery.length > 0 && (
         <Container>
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t border-ink pt-5">
-            <h2 className="font-serif text-3xl sm:text-4xl">{t.home.galleryTitle}</h2>
-            {settings.instagramUrl && (
-              <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" className="label link-underline inline-flex items-center gap-2 py-1">
-                {t.home.galleryHandle} <ArrowRightIcon className="size-4 flip-rtl" />
-              </a>
-            )}
-          </div>
+          <SectionHeading title={t.home.galleryTitle} href={settings.instagramUrl || undefined} linkLabel={t.home.galleryHandle} external />
           <ul className="grid grid-cols-3 gap-1 lg:grid-cols-6">
             {home.gallery.map((p) => (
               <li key={p.id}>
