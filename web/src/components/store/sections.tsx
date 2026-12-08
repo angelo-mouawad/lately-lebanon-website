@@ -61,6 +61,7 @@ export function SectionHeading({
   href,
   linkLabel,
   intro,
+  external,
   as: Tag = "h2",
 }: {
   id?: string;
@@ -69,6 +70,8 @@ export function SectionHeading({
   href?: string;
   linkLabel?: string;
   intro?: string;
+  /** Opens the link in a new tab, for links that leave the site. */
+  external?: boolean;
   as?: "h2" | "h3";
 }) {
   return (
@@ -81,7 +84,11 @@ export function SectionHeading({
         {intro && <p className="text-body text-ink-soft">{intro}</p>}
       </div>
       {href && linkLabel && (
-        <Link href={href} className="label link-underline inline-flex shrink-0 items-center gap-2 self-start py-1 sm:self-auto">
+        <Link
+          href={href}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="label link-underline inline-flex shrink-0 items-center gap-2 self-start py-1 sm:self-auto"
+        >
           {linkLabel} <ArrowRightIcon className="size-4 flip-rtl" />
         </Link>
       )}
