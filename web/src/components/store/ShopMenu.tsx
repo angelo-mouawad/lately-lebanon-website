@@ -52,7 +52,7 @@ export function ShopMenu({ categories, current }: { categories: PublicCategory[]
       {open && categories.length > 0 && (
         // The top padding keeps the pointer inside the menu on its way down.
         <div className="absolute top-full left-0 z-50 pt-4">
-          <ul className="w-64 border border-ink bg-paper py-2">
+          <ul className="w-64 border border-line-strong bg-paper py-2">
             <li onPointerEnter={() => setActiveId(null)} onFocus={() => setActiveId(null)}>
               <Link href="/shop" onClick={close} className="block px-5 py-2.5 text-body hover:bg-sand focus-visible:bg-sand">
                 {t.nav.allProducts}
@@ -71,7 +71,7 @@ export function ShopMenu({ categories, current }: { categories: PublicCategory[]
                     {c.children.length > 0 && <ChevronDownIcon aria-hidden className="size-4 shrink-0 -rotate-90 rtl:rotate-90" />}
                   </Link>
                   {active && c.children.length > 0 && (
-                    <ul className="absolute -top-[9px] left-full w-56 border border-ink bg-paper py-2 rtl:right-full rtl:left-auto">
+                    <ul className="absolute -top-[9px] left-full w-56 border border-line-strong bg-paper py-2 rtl:right-full rtl:left-auto">
                       {c.children.map((child) => (
                         <li key={child.id}>
                           <Link
