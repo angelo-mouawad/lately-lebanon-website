@@ -19,7 +19,7 @@ export function OrderStatusView({ order }: { order: TrackedOrder }) {
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-2">
         <p className="label text-muted">{fmt(t.track.placed, { date: dateFormat.format(new Date(order.createdAt)) })}</p>
-        <p className="font-serif text-3xl">{t.track.status[order.status]}</p>
+        <p className="font-serif text-subheading">{t.track.status[order.status]}</p>
         <p className="text-body text-ink-soft">{t.track.statusHelp[order.status]}</p>
       </div>
 
