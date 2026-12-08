@@ -56,7 +56,7 @@ export function Field({ label, hint, error, optional, optionalLabel = "optional"
 }
 
 const control =
-  "w-full border bg-paper px-3 text-[15px] text-ink placeholder:text-muted/70 transition-colors duration-150 focus:outline-none focus:border-ink disabled:bg-sand-deep disabled:text-muted";
+  "w-full border bg-paper px-3 text-body text-ink placeholder:text-muted/70 transition-colors duration-150 focus:outline-none focus:border-ink disabled:bg-sand-deep disabled:text-muted";
 
 function useControlProps(id?: string, invalid?: boolean) {
   const field = useField();
@@ -160,6 +160,27 @@ export function Checkbox({ label, description, className, id, ...props }: Checkb
         <span className="text-sm text-ink">{label}</span>
         {description && <span className="text-sm text-muted">{description}</span>}
       </span>
+    </label>
+  );
+}
+
+interface RadioProps extends Omit<ComponentProps<"input">, "type"> {
+  label?: ReactNode;
+}
+
+/** A round radio button, the one rounded control on the site (DESIGN.md). */
+export const radioClass =
+  "size-5 shrink-0 cursor-pointer border border-line-strong bg-paper transition-[border-width,border-color] duration-150 checked:border-[6px] checked:border-ink disabled:cursor-not-allowed disabled:bg-sand-deep";
+
+export function Radio({ label, className, id, ...props }: RadioProps) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const input = <input id={inputId} type="radio" className={cn(radioClass, "mt-0.5", !label && className)} {...props} />;
+  if (!label) return input;
+  return (
+    <label htmlFor={inputId} className={cn("flex cursor-pointer items-start gap-3", className)}>
+      {input}
+      <span className="text-sm text-ink">{label}</span>
     </label>
   );
 }
