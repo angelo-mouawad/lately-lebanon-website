@@ -58,7 +58,7 @@ async function productIdsWithTag(q: string): Promise<number[]> {
   return rows.map((r) => Number(r.id));
 }
 
-type FilterKey = "brand" | "price" | "inStock" | "onSale";
+type FilterKey = "category" | "brand" | "price" | "inStock" | "onSale";
 
 const inStockWhere: Prisma.ProductWhereInput = { variants: { some: { stock: { gt: 0 } } } };
 // A product is on sale when it has a "was" price above its current price.
@@ -68,7 +68,7 @@ const onSaleWhere = (): Prisma.ProductWhereInput => ({ compareAtCents: { gt: pri
 async function productWhere(query: ProductListQuery, skip: FilterKey[] = []): Promise<Prisma.ProductWhereInput> {
   const and: Prisma.ProductWhereInput[] = [visible];
 
-  if (query.category) {
+  if (query.category && !skip.includes("category")) {
     const ids = await categoryAndChildrenIds(query.category);
     and.push({ categoryId: { in: ids ?? [] } });
   }
@@ -98,21 +98,35 @@ async function productWhere(query: ProductListQuery, skip: FilterKey[] = []): Pr
 
 /** Counts behind the shop filters, so each option shows how many products it would leave. */
 export async function productFacets(query: ProductListQuery): Promise<ProductFacets> {
-  const [brandWhere, priceWhere, stockWhere, saleWhere] = await Promise.all([
+  const [categoryWhere, brandWhere, priceWhere, stockWhere, saleWhere] = await Promise.all([
+    productWhere(query, ["category"]),
     productWhere(query, ["brand"]),
     productWhere(query, ["price"]),
     productWhere(query, ["inStock"]),
     productWhere(query, ["onSale"]),
   ]);
-  const [byBrand, price, inStock, onSale] = await Promise.all([
+  const [byCategory, byBrand, price, inStock, onSale, allCategories] = await Promise.all([
+    prisma.product.groupBy({ by: ["categoryId"], where: categoryWhere, _count: { _all: true } }),
     prisma.product.groupBy({ by: ["brandId"], where: brandWhere, _count: { _all: true } }),
     prisma.product.aggregate({ where: priceWhere, _min: { priceCents: true }, _max: { priceCents: true } }),
     prisma.product.count({ where: { AND: [stockWhere, inStockWhere] } }),
     prisma.product.count({ where: { AND: [saleWhere, onSaleWhere()] } }),
+    prisma.category.findMany({ select: { id: true, slug: true, parentId: true } }),
   ]);
+  // Count each product under its own category and under the parent, like the shop listing does.
+  const categories: Record<string, number> = {};
+  const byId = new Map(allCategories.map((c) => [c.id, c]));
+  for (const row of byCategory) {
+    const own = byId.get(row.categoryId);
+    if (!own) continue;
+    categories[own.slug] = (categories[own.slug] ?? 0) + row._count._all;
+    const parent = own.parentId != null ? byId.get(own.parentId) : undefined;
+    if (parent) categories[parent.slug] = (categories[parent.slug] ?? 0) + row._count._all;
+  }
   const brandSlugs = await prisma.brand.findMany({ where: { id: { in: byBrand.map((b) => b.brandId) } }, select: { id: true, slug: true } });
   const slugById = new Map(brandSlugs.map((b) => [b.id, b.slug]));
   return {
+    categories,
     brands: Object.fromEntries(byBrand.flatMap((b) => (slugById.has(b.brandId) ? [[slugById.get(b.brandId)!, b._count._all]] : []))),
     price: price._min.priceCents != null && price._max.priceCents != null ? { minCents: price._min.priceCents, maxCents: price._max.priceCents } : null,
     inStock,

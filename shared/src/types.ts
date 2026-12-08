@@ -124,6 +124,8 @@ export interface HeroTile {
 export interface ProductFacets {
   /** Products per brand slug, ignoring the brand filter itself so more brands can be added. */
   brands: Record<string, number>;
+  /** Products per category slug, ignoring the category filter. A parent includes its sub categories. */
+  categories: Record<string, number>;
   /** Cheapest and dearest price in cents, ignoring the price filter. Null when nothing matches. */
   price: { minCents: number; maxCents: number } | null;
   inStock: number;
