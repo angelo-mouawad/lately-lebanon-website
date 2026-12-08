@@ -1,205 +1,484 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
-import { PRODUCT_SORTS, type ProductSort, type PublicBrandCard, type PublicCategory } from "@latelylebanon/shared";
-import { getMessages } from "@/i18n";
+import { createContext, useContext, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { PRODUCT_SORTS, type ProductFacets, type ProductSort, type PublicBrandCard, type PublicCategory } from "@latelylebanon/shared";
+import { fmt, getMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
+import { FILTER_PARAMS, SHOP_PARAMS } from "@/lib/shop-params";
 import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
-import { Checkbox, Select } from "@/components/ui/Field";
+import { Checkbox, Input, Select } from "@/components/ui/Field";
+import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 
 const t = getMessages();
 
-/** Reads and writes shop filters in the URL so filtered pages can be shared. */
-function useFilterUrl() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const [pending, startTransition] = useTransition();
 
-  function update(changes: Record<string, string | null>) {
-    const next = new URLSearchParams(params.toString());
-    for (const [key, value] of Object.entries(changes)) {
-      if (value) next.set(key, value);
-      else next.delete(key);
-    }
-    next.delete("page");
-    const qs = next.toString();
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
-  }
+type Changes = Partial<Record<(typeof SHOP_PARAMS)[number], string | null>>;
 
-  return { params, update, pending };
+interface ShopState {
+  params: URLSearchParams;
+  pending: boolean;
+  update: (changes: Changes, options?: { replace?: boolean }) => void;
 }
 
-function FilterPanel({ categories, brands, onDone }: { categories: PublicCategory[]; brands: PublicBrandCard[]; onDone?: () => void }) {
-  const { params, update } = useFilterUrl();
-  const category = params.get("category") ?? "";
+const ShopContext = createContext<ShopState | null>(null);
+
+function useShop() {
+  const ctx = useContext(ShopContext);
+  if (!ctx) throw new Error("useShop must be used inside ShopBrowser");
+  return ctx;
+}
+
+function findCategory(list: PublicCategory[], slug: string | null): PublicCategory | undefined {
+  for (const c of list) {
+    if (c.slug === slug) return c;
+    const child = c.children.find((x) => x.slug === slug);
+    if (child) return child;
+  }
+  return undefined;
+}
+
+const dollars = (cents: number, round: "floor" | "ceil") => String(Math[round](cents / 100));
+
+/* ---------- Search ---------- */
+
+function SearchBox() {
+  const { params, update, pending } = useShop();
+  const urlQ = params.get("q") ?? "";
+  const [text, setText] = useState(urlQ);
+  const typing = useRef(false);
+
+  // Follow the URL when it changes from elsewhere, for example "Clear all".
+  useEffect(() => {
+    if (!typing.current) setText(urlQ);
+  }, [urlQ]);
+
+  // Search as you type, a moment after the last key press.
+  useEffect(() => {
+    if (!typing.current) return;
+    const timer = setTimeout(() => {
+      typing.current = false;
+      if (text.trim() !== urlQ) update({ q: text.trim() || null }, { replace: true });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [text, urlQ, update]);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    typing.current = false;
+    update({ q: text.trim() || null });
+  }
+
+  return (
+    <form role="search" onSubmit={submit} className="relative min-w-0 flex-1">
+      <label htmlFor="shop-search" className="sr-only">
+        {t.shop.searchLabel}
+      </label>
+      <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted rtl:right-3 rtl:left-auto" />
+      <Input
+        id="shop-search"
+        type="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        value={text}
+        onChange={(e) => {
+          typing.current = true;
+          setText(e.target.value);
+        }}
+        placeholder={t.shop.searchPlaceholder}
+        aria-busy={pending || undefined}
+        className="ps-10 pe-11 [&::-webkit-search-cancel-button]:hidden"
+      />
+      {text && (
+        <button
+          type="button"
+          onClick={() => {
+            typing.current = false;
+            setText("");
+            update({ q: null });
+          }}
+          className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center text-muted hover:text-ink rtl:right-auto rtl:left-1"
+          aria-label={t.shop.clearSearch}
+        >
+          <CloseIcon className="size-4" />
+        </button>
+      )}
+    </form>
+  );
+}
+
+/* ---------- Filter panel ---------- */
+
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="border-t border-line py-6 first:border-t-0 first:pt-0">
+      <legend className="label float-left mb-4 w-full text-muted">{title}</legend>
+      <div className="clear-left">{children}</div>
+    </fieldset>
+  );
+}
+
+function Count({ value }: { value: number | undefined }) {
+  if (value == null) return null;
+  return <span className="ms-1 text-muted tabular-nums">({value})</span>;
+}
+
+function PriceFilter({ facets }: { facets: ProductFacets | null }) {
+  const { params, update } = useShop();
+  const urlMin = params.get("min") ?? "";
+  const urlMax = params.get("max") ?? "";
+  const [min, setMin] = useState(urlMin);
+  const [max, setMax] = useState(urlMax);
+
+  useEffect(() => {
+    setMin(urlMin);
+    setMax(urlMax);
+  }, [urlMin, urlMax]);
+
+  function apply(e: FormEvent) {
+    e.preventDefault();
+    let lo = min.trim();
+    let hi = max.trim();
+    // Swap them if the range was typed backwards.
+    if (lo && hi && Number(lo) > Number(hi)) [lo, hi] = [hi, lo];
+    update({ min: lo || null, max: hi || null });
+  }
+
+  const changed = min !== urlMin || max !== urlMax;
+  return (
+    <form onSubmit={apply} className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <Input
+          aria-label={t.shop.min}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={min}
+          onChange={(e) => setMin(e.target.value)}
+          placeholder={facets?.price ? `$${dollars(facets.price.minCents, "floor")}` : `$ ${t.shop.min}`}
+          className="tabular-nums"
+        />
+        <span aria-hidden className="text-muted">
+          –
+        </span>
+        <Input
+          aria-label={t.shop.max}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={max}
+          onChange={(e) => setMax(e.target.value)}
+          placeholder={facets?.price ? `$${dollars(facets.price.maxCents, "ceil")}` : `$ ${t.shop.max}`}
+          className="tabular-nums"
+        />
+      </div>
+      <Button type="submit" variant="secondary" block disabled={!changed}>
+        {t.shop.apply}
+      </Button>
+    </form>
+  );
+}
+
+function FilterPanel({ categories, brands, facets }: { categories: PublicCategory[]; brands: PublicBrandCard[]; facets: ProductFacets | null }) {
+  const { params, update } = useShop();
+  const category = params.get("category");
   const selectedBrands = (params.get("brand") ?? "").split(",").filter(Boolean);
-  const [min, setMin] = useState(params.get("min") ?? "");
-  const [max, setMax] = useState(params.get("max") ?? "");
 
   function toggleBrand(slug: string) {
     const next = selectedBrands.includes(slug) ? selectedBrands.filter((s) => s !== slug) : [...selectedBrands, slug];
     update({ brand: next.join(",") || null });
   }
 
-  function applyPrice(e: FormEvent) {
-    e.preventDefault();
-    update({ min: min || null, max: max || null });
-    onDone?.();
-  }
+  // Live counts when available, otherwise the store-wide totals.
+  const countOf = (c: PublicCategory) => (facets ? (facets.categories[c.slug] ?? 0) : c.productCount);
+  // Empty categories only add noise, unless one is the current filter.
+  const shown = (c: PublicCategory) => countOf(c) > 0 || c.slug === category;
 
-  const categoryLink = (slug: string, label: string, count?: number, indent = false) => (
-    <li key={slug || "all"}>
-      <button
-        type="button"
-        onClick={() => {
-          update({ category: slug || null });
-          onDone?.();
-        }}
-        aria-pressed={category === slug}
-        className={cn(
-          "flex w-full items-baseline justify-between py-1.5 text-left text-body hover:text-terracotta",
-          indent && "pl-4",
-          category === slug && "font-medium text-terracotta",
-        )}
-      >
-        <span>{label}</span>
-        {count != null && <span className="text-xs text-muted tabular-nums">{count}</span>}
-      </button>
-    </li>
-  );
+  const categoryButton = (slug: string | null, label: string, count?: number, child = false) => {
+    const active = category === slug;
+    return (
+      <li key={slug ?? "all"}>
+        <button
+          type="button"
+          onClick={() => update({ category: slug })}
+          aria-current={active ? "true" : undefined}
+          className={cn(
+            "flex w-full items-baseline justify-between gap-3 py-1.5 text-left text-body transition-colors hover:text-terracotta",
+            child && "ps-4 text-ink-soft",
+            active && "font-medium text-terracotta",
+          )}
+        >
+          <span>{label}</span>
+          {count != null && <span className="text-sm font-normal text-muted tabular-nums">{count}</span>}
+        </button>
+      </li>
+    );
+  };
 
   return (
-    <div className="flex flex-col gap-8">
-      <fieldset>
-        <legend className="label mb-3 text-muted">{t.shop.category}</legend>
+    <div>
+      <FilterGroup title={t.shop.category}>
         <ul>
-          {categoryLink("", t.nav.allProducts)}
-          {categories.map((c) => [
-            categoryLink(c.slug, c.name, c.productCount),
-            ...c.children.map((child) => categoryLink(child.slug, child.name, child.productCount, true)),
+          {categoryButton(null, t.nav.allProducts)}
+          {categories.filter(shown).map((c) => [
+            categoryButton(c.slug, c.name, countOf(c)),
+            ...c.children.filter(shown).map((child) => categoryButton(child.slug, child.name, countOf(child), true)),
           ])}
         </ul>
-      </fieldset>
+      </FilterGroup>
 
-      <fieldset>
-        <legend className="label mb-3 text-muted">{t.shop.brand}</legend>
-        <div className="flex flex-col gap-2.5">
-          {brands.map((b) => (
-            <Checkbox key={b.slug} label={b.name} checked={selectedBrands.includes(b.slug)} onChange={() => toggleBrand(b.slug)} />
-          ))}
-        </div>
-      </fieldset>
-
-      <form onSubmit={applyPrice}>
-        <fieldset>
-          <legend className="label mb-3 text-muted">{t.shop.price}</legend>
-          <div className="flex items-center gap-2">
-            <label className="sr-only" htmlFor="price-min">
-              {t.shop.min}
-            </label>
-            <input
-              id="price-min"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              placeholder={`$ ${t.shop.min}`}
-              value={min}
-              onChange={(e) => setMin(e.target.value)}
-              className="h-10 w-full border border-line-strong bg-paper px-2.5 text-sm tabular-nums focus:border-ink focus:outline-none"
-            />
-            <span aria-hidden className="text-muted">to</span>
-            <label className="sr-only" htmlFor="price-max">
-              {t.shop.max}
-            </label>
-            <input
-              id="price-max"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              placeholder={`$ ${t.shop.max}`}
-              value={max}
-              onChange={(e) => setMax(e.target.value)}
-              className="h-10 w-full border border-line-strong bg-paper px-2.5 text-sm tabular-nums focus:border-ink focus:outline-none"
-            />
+      {brands.length > 0 && (
+        <FilterGroup title={t.shop.brand}>
+          <div className="flex flex-col gap-3">
+            {brands.map((b) => {
+              const count = facets?.brands[b.slug] ?? (facets ? 0 : undefined);
+              const checked = selectedBrands.includes(b.slug);
+              return (
+                <Checkbox
+                  key={b.slug}
+                  label={
+                    <>
+                      {b.name}
+                      <Count value={count} />
+                    </>
+                  }
+                  checked={checked}
+                  disabled={!checked && count === 0}
+                  onChange={() => toggleBrand(b.slug)}
+                  className={cn(!checked && count === 0 && "cursor-not-allowed opacity-50")}
+                />
+              );
+            })}
           </div>
-          <Button type="submit" variant="secondary" size="sm" className="mt-3">
-            {t.shop.applyFilters}
-          </Button>
-        </fieldset>
-      </form>
+        </FilterGroup>
+      )}
 
-      <Checkbox
-        label={t.shop.inStockOnly}
-        checked={params.get("inStock") === "1"}
-        onChange={(e) => update({ inStock: e.target.checked ? "1" : null })}
-      />
+      <FilterGroup title={t.shop.price}>
+        <PriceFilter facets={facets} />
+      </FilterGroup>
+
+      <FilterGroup title={t.shop.availability}>
+        <div className="flex flex-col gap-3">
+          <Checkbox
+            label={
+              <>
+                {t.shop.inStockOnly}
+                <Count value={facets?.inStock} />
+              </>
+            }
+            checked={params.get("inStock") === "1"}
+            onChange={(e) => update({ inStock: e.target.checked ? "1" : null })}
+          />
+          {(facets == null || facets.onSale > 0 || params.get("onSale") === "1") && (
+            <Checkbox
+              label={
+                <>
+                  {t.shop.onSale}
+                  <Count value={facets?.onSale} />
+                </>
+              }
+              checked={params.get("onSale") === "1"}
+              onChange={(e) => update({ onSale: e.target.checked ? "1" : null })}
+            />
+          )}
+        </div>
+      </FilterGroup>
     </div>
   );
 }
 
-export function ShopToolbar({
+/* ---------- Active filters ---------- */
+
+function useActiveFilters(categories: PublicCategory[], brands: PublicBrandCard[]) {
+  const { params } = useShop();
+  const chips: { key: string; label: string; changes: Changes }[] = [];
+  const q = params.get("q");
+  if (q) chips.push({ key: "q", label: fmt(t.shop.searchFor, { q }), changes: { q: null } });
+  const category = findCategory(categories, params.get("category"));
+  if (category) chips.push({ key: "category", label: category.name, changes: { category: null } });
+  const selected = (params.get("brand") ?? "").split(",").filter(Boolean);
+  for (const slug of selected) {
+    const name = brands.find((b) => b.slug === slug)?.name ?? slug;
+    chips.push({ key: `brand-${slug}`, label: name, changes: { brand: selected.filter((s) => s !== slug).join(",") || null } });
+  }
+  const min = params.get("min");
+  const max = params.get("max");
+  if (min || max) {
+    const label =
+      min && max
+        ? fmt(t.shop.priceRange, { min: `$${min}`, max: `$${max}` })
+        : min
+          ? fmt(t.shop.priceFrom, { min: `$${min}` })
+          : fmt(t.shop.priceUpTo, { max: `$${max}` });
+    chips.push({ key: "price", label, changes: { min: null, max: null } });
+  }
+  if (params.get("inStock") === "1") chips.push({ key: "inStock", label: t.shop.inStockOnly, changes: { inStock: null } });
+  if (params.get("onSale") === "1") chips.push({ key: "onSale", label: t.shop.onSale, changes: { onSale: null } });
+  return chips;
+}
+
+const clearAll: Changes = Object.fromEntries(FILTER_PARAMS.map((k) => [k, null]));
+
+/* ---------- The whole browser ---------- */
+
+/**
+ * The shop's search, filters, sorting and active filter chips. Everything lives in the URL, so
+ * results can be shared and survive a refresh. The results themselves are rendered on the server
+ * and passed in as children; they fade while new results load.
+ */
+export function ShopBrowser({
+  categories,
+  brands,
+  facets,
+  total,
+  children,
+}: {
+  categories: PublicCategory[];
+  brands: PublicBrandCard[];
+  facets: ProductFacets | null;
+  total: number;
+  children: ReactNode;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [pending, startTransition] = useTransition();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const params = new URLSearchParams(searchParams.toString());
+
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
+  const update = useRef((changes: Changes, options?: { replace?: boolean }) => {
+    const next = new URLSearchParams(paramsRef.current.toString());
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    next.delete("page");
+    const qs = next.toString();
+    const url = qs ? `${pathname}?${qs}` : pathname;
+    startTransition(() => (options?.replace ? router.replace(url, { scroll: false }) : router.push(url, { scroll: false })));
+  }).current;
+
+  const state: ShopState = { params, pending, update };
+  const sort = (params.get("sort") as ProductSort | null) ?? "newest";
+
+  return (
+    <ShopContext.Provider value={state}>
+      <ShopBar categories={categories} brands={brands} total={total} sort={sort} onOpenFilters={() => setDrawerOpen(true)} />
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-12">
+        <aside className="hidden lg:block" aria-label={t.shop.filters}>
+          <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto pb-6">
+            <FilterPanel categories={categories} brands={brands} facets={facets} />
+          </div>
+        </aside>
+        <div aria-busy={pending || undefined} className={cn("min-w-0 transition-opacity duration-200", pending && "opacity-50")}>
+          {children}
+        </div>
+      </div>
+
+      <Drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title={t.shop.filters}
+        side="left"
+        closeLabel={t.nav.close}
+        footer={
+          <div className="flex flex-col gap-2">
+            <Button size="lg" block onClick={() => setDrawerOpen(false)} loading={pending}>
+              {total === 0 ? t.shop.showResultsNone : total === 1 ? t.shop.showResultsOne : fmt(t.shop.showResults, { count: total })}
+            </Button>
+            <Button variant="ghost" block onClick={() => update(clearAll)}>
+              {t.shop.clearFilters}
+            </Button>
+          </div>
+        }
+      >
+        <div className="p-5">
+          <FilterPanel categories={categories} brands={brands} facets={facets} />
+        </div>
+      </Drawer>
+    </ShopContext.Provider>
+  );
+}
+
+function ShopBar({
   categories,
   brands,
   total,
+  sort,
+  onOpenFilters,
 }: {
   categories: PublicCategory[];
   brands: PublicBrandCard[];
   total: number;
+  sort: ProductSort;
+  onOpenFilters: () => void;
 }) {
-  const { params, update, pending } = useFilterUrl();
-  const [open, setOpen] = useState(false);
-  const sort = (params.get("sort") as ProductSort | null) ?? "newest";
-  const hasFilters = ["category", "brand", "min", "max", "inStock", "q"].some((k) => params.get(k));
+  const { update, pending } = useShop();
+  const chips = useActiveFilters(categories, brands);
+  const filterCount = chips.filter((c) => c.key !== "q").length;
 
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
-        <div className="flex items-center gap-4">
-          <button type="button" onClick={() => setOpen(true)} className="label border border-ink px-4 py-2.5 lg:hidden">
-            {t.shop.filters}
-          </button>
-          <p className={cn("text-sm text-muted tabular-nums", pending && "opacity-50")} aria-live="polite">
-            {total === 1 ? t.shop.resultsOne : t.shop.results.replace("{count}", String(total))}
-          </p>
-          {hasFilters && (
-            <button
-              type="button"
-              className="text-sm underline underline-offset-4"
-              onClick={() => update({ category: null, brand: null, min: null, max: null, inStock: null, q: null })}
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <SearchBox />
+        <div className="flex gap-3">
+          <Button variant="secondary" onClick={onOpenFilters} className="flex-1 lg:hidden">
+            {filterCount ? fmt(t.shop.filtersCount, { count: filterCount }) : t.shop.filters}
+          </Button>
+          <label className="flex flex-1 items-center gap-3 sm:flex-none">
+            <span className="hidden text-sm text-muted sm:inline">{t.shop.sort}</span>
+            <span className="sr-only sm:hidden">{t.shop.sort}</span>
+            <Select
+              value={sort}
+              onChange={(e) => update({ sort: e.target.value === "newest" ? null : e.target.value })}
+              className="sm:w-52"
             >
-              {t.shop.clearFilters}
-            </button>
-          )}
+              {PRODUCT_SORTS.map((s) => (
+                <option key={s} value={s}>
+                  {t.shop.sortOptions[s]}
+                </option>
+              ))}
+            </Select>
+          </label>
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted">{t.shop.sort}</span>
-          <Select value={sort} onChange={(e) => update({ sort: e.target.value === "newest" ? null : e.target.value })} className="h-10 w-48">
-            {PRODUCT_SORTS.map((s) => (
-              <option key={s} value={s}>
-                {t.shop.sortOptions[s]}
-              </option>
-            ))}
-          </Select>
-        </label>
       </div>
-      <Drawer open={open} onClose={() => setOpen(false)} title={t.shop.filters} side="left" closeLabel={t.nav.close}>
-        <div className="p-5">
-          <FilterPanel categories={categories} brands={brands} onDone={() => setOpen(false)} />
-        </div>
-      </Drawer>
+
+      <div className="flex min-h-8 flex-wrap items-center gap-2">
+        <p className="me-2 text-sm text-muted tabular-nums" aria-live="polite">
+          {pending ? t.shop.loading : total === 1 ? t.shop.resultsOne : fmt(t.shop.results, { count: total })}
+        </p>
+        {chips.map((c) => (
+          <Chip key={c.key} onRemove={() => update(c.changes)} removeLabel={fmt(t.shop.removeFilter, { name: c.label })}>
+            {c.label}
+          </Chip>
+        ))}
+        {chips.length > 1 && (
+          <button type="button" onClick={() => update(clearAll)} className="label link-underline ms-1 py-1">
+            {t.shop.clearFilters}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Buttons for the empty results state, to clear the search or the filters. */
+export function ShopEmptyActions({ hasQuery, hasFilters }: { hasQuery: boolean; hasFilters: boolean }) {
+  const { update } = useShop();
+  return (
+    <>
+      {hasQuery && (
+        <Button variant="secondary" onClick={() => update({ q: null })}>
+          {t.shop.clearSearch}
+        </Button>
+      )}
+      {hasFilters && <Button onClick={() => update(clearAll)}>{t.shop.clearFilters}</Button>}
     </>
   );
 }
 
-export function ShopSidebar({ categories, brands }: { categories: PublicCategory[]; brands: PublicBrandCard[] }) {
-  return (
-    <aside className="hidden lg:block" aria-label={t.shop.filters}>
-      <div className="sticky top-28">
-        <FilterPanel categories={categories} brands={brands} />
-      </div>
-    </aside>
-  );
-}
