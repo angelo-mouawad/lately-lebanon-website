@@ -139,3 +139,16 @@ No hex values in components. `olive` replaces the old `forest` and `olive-soft`.
 - The order confirmation and 404 pages use `text-title` like every other page; the old extra-large display size is
   gone.
 - The home hero card uses `paper` with no border because it sits directly on the page background like a photo.
+- The home hero photo is cut on a diagonal (`clip-path`) as in the client mockup. It is a shape on the photo, not a
+  rounded corner, so the square rule still holds.
+- The product cut-outs on the two hero side cards use `mix-blend-multiply` so their white edges disappear into the
+  card colour.
+- The search overlay keeps an ink line along its bottom edge because it opens out of the header and acts as part of it.
+- An ink border marks a **selected state** where a fill would hide the content: the active product gallery thumbnail
+  and the chosen payment method. A state is not a divider, so the ink line rule doesn't apply.
+- The track page progress bar uses a 2px `olive` top border for completed steps. It is a progress indicator, not a
+  divider.
+- Order totals (bag, checkout, tracked order) sit under a `line-strong` hairline so the total reads as the end of the
+  list.
+- On the About page the first paragraph of each numbered group is set in serif `text-card` as a lead-in. The copy
+  itself is unchanged.
