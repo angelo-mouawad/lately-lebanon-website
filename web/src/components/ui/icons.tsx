@@ -132,12 +132,11 @@ export const WalletIcon = (p: IconProps) => (
   </svg>
 );
 
-/** A wrapped present, for gift wrapping. */
-export const GiftIcon = (p: IconProps) => (
+/** An envelope, for email support. */
+export const MailIcon = (p: IconProps) => (
   <svg viewBox="0 0 32 32" aria-hidden {...p}>
-    <rect x="4" y="11" width="24" height="5" rx="1" {...stroke} />
-    <path d="M6 16v11h20V16M16 11v16M12.5 16v11M19.5 16v11" {...stroke} />
-    <path d="M16 11c-2-4-6-5.5-7-3.5S11 11 16 11zM16 11c2-4 6-5.5 7-3.5S21 11 16 11z" {...stroke} strokeLinejoin="round" />
+    <rect x="3.5" y="7" width="25" height="18" rx="2" {...stroke} />
+    <path d="M4.5 8.5l11.5 9 11.5-9" {...stroke} strokeLinejoin="round" />
   </svg>
 );
 

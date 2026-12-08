@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import type { StoreSettings } from "@latelylebanon/shared";
 import { getMessages } from "@/i18n";
-import { ArrowRightIcon, DeliveryIcon, ExchangeIcon, GiftIcon, WalletIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, DeliveryIcon, ExchangeIcon, MailIcon, WalletIcon } from "@/components/ui/icons";
 import { Container } from "./sections";
 
 const t = getMessages();
@@ -14,9 +14,8 @@ const button =
 const perks: { key: keyof typeof t.home.perks; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { key: "delivery", Icon: DeliveryIcon },
   { key: "payment", Icon: WalletIcon },
-  { key: "gift", Icon: GiftIcon },
   { key: "exchange", Icon: ExchangeIcon },
-  { key: "support", Icon: WhatsAppIcon },
+  { key: "support", Icon: MailIcon },
 ];
 
 /** The top of the home page: the main photo card, up to two shop cards beside it, and the perks strip under them. */
@@ -93,12 +92,12 @@ export function HomeHero({ settings }: { settings: StoreSettings }) {
 
       <ul
         aria-label={t.home.perksLabel}
-        className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 rounded-2xl border border-line bg-paper/60 p-5 sm:p-6 lg:mt-5 sm:grid-cols-3 xl:grid-cols-5 xl:gap-0 xl:p-0"
+        className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 rounded-2xl border border-line bg-paper/60 p-5 sm:p-6 lg:mt-5 xl:grid-cols-4 xl:gap-0 xl:p-0"
       >
         {perks.map(({ key, Icon }) => (
           <li
             key={key}
-            className="flex items-start gap-3 last:col-span-2 sm:last:col-span-1 xl:my-7 xl:gap-4 xl:border-l xl:border-line xl:px-7 xl:first:border-l-0"
+            className="flex items-start gap-3 xl:my-7 xl:gap-4 xl:border-l xl:border-line xl:px-7 xl:first:border-l-0"
           >
             <Icon className="size-7 shrink-0 text-forest xl:size-9" />
             <div>

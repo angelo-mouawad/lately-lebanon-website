@@ -43,9 +43,8 @@ export const en = {
     perks: {
       delivery: { title: "Delivery Across Lebanon", text: "Fast & reliable local shipping" },
       payment: { title: "Flexible Payment", text: "COD, Whish, OMT & BoB" },
-      gift: { title: "Gift Wrapping Available", text: "Thoughtful packaging on request" },
       exchange: { title: "3-Day Exchange", text: "Easy help if items have issues" },
-      support: { title: "Direct Support", text: "Quick assistance via WhatsApp" },
+      support: { title: "Direct Support", text: "Quick assistance via email" },
     },
     shopNow: "Start shopping",
     meetBrands: "Explore the brands",
