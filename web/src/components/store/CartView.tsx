@@ -28,7 +28,7 @@ export function CartView() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-12">
-      <div className="border-t border-ink lg:col-span-7">
+      <div className="border-t border-line lg:col-span-7">
         <CartLines lines={lines} quote={quote} />
       </div>
       <aside className="flex flex-col gap-6 lg:col-span-4 lg:col-start-9">
