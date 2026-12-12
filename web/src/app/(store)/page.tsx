@@ -18,34 +18,6 @@ export default async function HomePage() {
     <>
       <HomeHero settings={settings} />
 
-      {/* Featured brands */}
-      {home.featuredBrands.length > 0 && (
-        <Container className="pb-20 lg:pb-24">
-          <SectionHeading
-            title={t.home.featuredBrands}
-            intro={t.home.featuredBrandsIntro}
-            href="/brands"
-            linkLabel={t.common.viewAll}
-          />
-          <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {home.featuredBrands.map((b) => (
-              <li key={b.id} className="min-w-0">
-                <BrandCard brand={b} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
-              </li>
-            ))}
-          </ul>
-        </Container>
-      )}
-
-      {/* Picked this month */}
-      {home.featuredProducts.length > 0 && (
-        <Container className="pb-20 lg:pb-24">
-          <SectionHeading title={t.home.featured} href="/shop" linkLabel={t.common.viewAll} />
-          {/* Full rows only: 4 or 8 picks, so the grid never ends with a gap. */}
-          <ProductGrid products={home.featuredProducts.slice(0, home.featuredProducts.length >= 8 ? 8 : 4)} />
-        </Container>
-      )}
-
       {/* Categories */}
       {home.categories.length > 0 && (
         <Container className="pb-20 lg:pb-24">
@@ -76,6 +48,42 @@ export default async function HomePage() {
         </Container>
       )}
 
+      {/* New arrivals */}
+      {home.newArrivals.length > 0 && (
+        <Container className="pb-20 lg:pb-24">
+          <SectionHeading title={t.home.newArrivals} href="/shop?sort=newest" linkLabel={t.common.viewAll} />
+          <ProductGrid products={home.newArrivals} />
+        </Container>
+      )}
+
+      {/* Featured brands */}
+      {home.featuredBrands.length > 0 && (
+        <Container className="pb-20 lg:pb-24">
+          <SectionHeading
+            title={t.home.featuredBrands}
+            intro={t.home.featuredBrandsIntro}
+            href="/brands"
+            linkLabel={t.common.viewAll}
+          />
+          <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {home.featuredBrands.map((b) => (
+              <li key={b.id} className="min-w-0">
+                <BrandCard brand={b} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      )}
+
+      {/* Picked this month */}
+      {home.featuredProducts.length > 0 && (
+        <Container className="pb-20 lg:pb-24">
+          <SectionHeading title={t.home.featured} href="/shop" linkLabel={t.common.viewAll} />
+          {/* Full rows only: 4 or 8 picks, so the grid never ends with a gap. */}
+          <ProductGrid products={home.featuredProducts.slice(0, home.featuredProducts.length >= 8 ? 8 : 4)} />
+        </Container>
+      )}
+
       {/* What is Lately Lebanon */}
       <section className="mb-20 bg-paper lg:mb-24">
         <Container className="grid gap-12 py-16 lg:grid-cols-12 lg:py-24">
@@ -99,14 +107,6 @@ export default async function HomePage() {
           </ol>
         </Container>
       </section>
-
-      {/* New arrivals */}
-      {home.newArrivals.length > 0 && (
-        <Container className="pb-20 lg:pb-24">
-          <SectionHeading title={t.home.newArrivals} href="/shop?sort=newest" linkLabel={t.common.viewAll} />
-          <ProductGrid products={home.newArrivals} />
-        </Container>
-      )}
 
       {/* Instagram style grid */}
       {home.gallery.length > 0 && (
