@@ -94,6 +94,8 @@ export const en = {
     empty: "Nothing matches those filters yet.",
     emptyHint: "Try removing a filter or two.",
     applyFilters: "Show results",
+    showSubcategories: "Show {category} sub categories",
+    hideSubcategories: "Hide {category} sub categories",
     searchLabel: "Search products",
     searchPlaceholder: "Search products, brands or categories",
     clearSearch: "Clear search",

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Drawer } from "@/components/ui/Drawer";
 import { Checkbox, Input, Select } from "@/components/ui/Field";
-import { CloseIcon, SearchIcon } from "@/components/ui/icons";
+import { CloseIcon, MinusIcon, PlusIcon, SearchIcon } from "@/components/ui/icons";
 
 const t = getMessages();
 
@@ -196,24 +196,36 @@ function FilterPanel({ categories, brands, facets }: { categories: PublicCategor
   // Empty categories only add noise, unless one is the current filter.
   const shown = (c: PublicCategory) => countOf(c) > 0 || c.slug === category;
 
+  // Only the main categories show at first. A main category opens by itself when it, or one of
+  // its sub categories, is the current filter.
+  const [expanded, setExpanded] = useState<Set<number>>(() => {
+    const open = categories.find((c) => c.slug === category || c.children.some((x) => x.slug === category));
+    return new Set(open ? [open.id] : []);
+  });
+  const toggle = (id: number) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
   const categoryButton = (slug: string | null, label: string, count?: number, child = false) => {
     const active = category === slug;
     return (
-      <li key={slug ?? "all"}>
-        <button
-          type="button"
-          onClick={() => update({ category: slug })}
-          aria-current={active ? "true" : undefined}
-          className={cn(
-            "flex w-full items-baseline justify-between gap-3 py-1.5 text-left text-body transition-colors hover:text-terracotta",
-            child && "ps-4 text-ink-soft",
-            active && "font-medium text-terracotta",
-          )}
-        >
-          <span>{label}</span>
-          {count != null && <span className="text-sm font-normal text-muted tabular-nums">{count}</span>}
-        </button>
-      </li>
+      <button
+        type="button"
+        onClick={() => update({ category: slug })}
+        aria-current={active ? "true" : undefined}
+        className={cn(
+          "flex min-w-0 flex-1 items-baseline justify-between gap-3 py-1.5 text-left text-body transition-colors hover:text-terracotta",
+          child && "ps-4 text-ink-soft",
+          active && "font-medium text-terracotta",
+        )}
+      >
+        <span>{label}</span>
+        {count != null && <span className="text-sm font-normal text-muted tabular-nums">{count}</span>}
+      </button>
     );
   };
 
@@ -221,11 +233,40 @@ function FilterPanel({ categories, brands, facets }: { categories: PublicCategor
     <div>
       <FilterGroup title={t.shop.category}>
         <ul>
-          {categoryButton(null, t.nav.allProducts)}
-          {categories.filter(shown).map((c) => [
-            categoryButton(c.slug, c.name, countOf(c)),
-            ...c.children.filter(shown).map((child) => categoryButton(child.slug, child.name, countOf(child), true)),
-          ])}
+          <li className="flex items-center gap-2 pe-10">{categoryButton(null, t.nav.allProducts)}</li>
+          {categories.filter(shown).map((c) => {
+            const children = c.children.filter(shown);
+            const open = expanded.has(c.id);
+            const listId = `subcategories-${c.id}`;
+            return (
+              <li key={c.slug}>
+                <div className={cn("flex items-center gap-2", children.length === 0 && "pe-10")}>
+                  {categoryButton(c.slug, c.name, countOf(c))}
+                  {children.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => toggle(c.id)}
+                      aria-expanded={open}
+                      aria-controls={listId}
+                      aria-label={fmt(open ? t.shop.hideSubcategories : t.shop.showSubcategories, { category: c.name })}
+                      className="flex size-8 shrink-0 items-center justify-center text-ink-soft transition-colors hover:text-terracotta"
+                    >
+                      {open ? <MinusIcon className="size-4" /> : <PlusIcon className="size-4" />}
+                    </button>
+                  )}
+                </div>
+                {children.length > 0 && open && (
+                  <ul id={listId} className="pe-10">
+                    {children.map((child) => (
+                      <li key={child.slug} className="flex">
+                        {categoryButton(child.slug, child.name, countOf(child), true)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </FilterGroup>
 
