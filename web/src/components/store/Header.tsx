@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
-import type { PublicCategory } from "@latelylebanon/shared";
+import type { PublicBrandCard, PublicCategory } from "@latelylebanon/shared";
 import { getMessages } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { bagDrawer, cartCount, useCart, useWishlist } from "@/lib/shop-stores";
 import { Drawer } from "@/components/ui/Drawer";
 import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/ui/icons";
 import { SearchOverlay } from "./SearchOverlay";
-import { ShopMenu } from "./ShopMenu";
+import { BrandsMenu, ShopMenu } from "./ShopMenu";
 
 const t = getMessages();
 
@@ -20,7 +20,7 @@ const NAV = [
   { href: "/about", label: t.nav.about },
 ];
 
-export function Header({ categories, storeName }: { categories: PublicCategory[]; storeName: string }) {
+export function Header({ categories, brands, storeName }: { categories: PublicCategory[]; brands: PublicBrandCard[]; storeName: string }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -43,7 +43,8 @@ export function Header({ categories, storeName }: { categories: PublicCategory[]
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex gap-8">
               <ShopMenu categories={categories} current={pathname.startsWith("/shop")} />
-              {NAV.filter((item) => item.href !== "/shop").map((item) => (
+              <BrandsMenu brands={brands} current={pathname.startsWith("/brands")} />
+              {NAV.filter((item) => item.href !== "/shop" && item.href !== "/brands").map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
