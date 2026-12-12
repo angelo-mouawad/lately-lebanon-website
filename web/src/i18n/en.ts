@@ -21,6 +21,7 @@ export const en = {
     close: "Close",
     skipToContent: "Skip to content",
     allProducts: "All products",
+    allBrands: "All brands",
   },
   common: {
     from: "From",
